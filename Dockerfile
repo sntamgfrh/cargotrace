@@ -15,7 +15,7 @@ COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/entrypoint.sh /usr/local/bin/cargotrace-entrypoint.sh
 
 # Apache listens on $PORT (hosting platforms inject it; defaults to 80 for local Docker).
-ENV PORT=300
+ENV PORT=3000
 RUN sed -i 's/^Listen 80$/Listen ${PORT}/' /etc/apache2/ports.conf
 
 RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --optimize-autoloader \
