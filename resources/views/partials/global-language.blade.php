@@ -12,8 +12,7 @@ body{top:0!important}
     const languageSelect = document.getElementById('globalLanguage');
     const dashboardSelect = document.getElementById('systemLanguage');
     const supported = ['id', 'en', 'zh', 'es', 'ar', 'fr'];
-    const googleCodes = { id: '', en: 'en', zh: 'zh-CN', es: 'es', ar: 'ar', fr: 'fr' };
-    let activeLanguage = 'id';
+    const googleCodes = { id: 'id', en: 'en', zh: 'zh-CN', es: 'es', ar: 'ar', fr: 'fr' };
 
     function readSavedLanguage() {
         try {
@@ -45,8 +44,8 @@ body{top:0!important}
     window.googleTranslateElementInit = function () {
         if (!window.google || !google.translate) return;
         new google.translate.TranslateElement({
-            pageLanguage: 'id',
-            includedLanguages: 'en,zh-CN,es,ar,fr',
+            pageLanguage: 'auto',
+            includedLanguages: 'id,en,zh-CN,es,ar,fr',
             autoDisplay: false,
             multilanguagePage: true
         }, 'google_translate_element');
