@@ -24,5 +24,5 @@ RUN composer install --no-dev --prefer-dist --no-interaction --no-progress --opt
     && chmod -R ug+rwx storage bootstrap/cache
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
-EXPOSE 80
+EXPOSE 300
 CMD ["sh", "/usr/local/bin/cargotrace-entrypoint.sh"]
