@@ -1,4 +1,4 @@
-[![CargoTrace CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CargoTrace CI](https://github.com/sntamgfrh/cargotrace/actions/workflows/ci.yml/badge.svg)](https://github.com/sntamgfrh/cargotrace/actions/workflows/ci.yml)
 
 # CargoTrace — Global Shipment Visibility & Tracking Platform
 

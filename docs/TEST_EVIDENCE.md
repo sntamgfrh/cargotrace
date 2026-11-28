@@ -6,11 +6,11 @@ pre-filled: the numbers must come from your own run.
 
 ## CI status
 
-After the repository is pushed to GitHub, replace `OWNER/REPO` and keep the badge at
+After the repository is pushed to GitHub, replace `sntamgfrh/cargotrace` and keep the badge at
 the top of `README.md`:
 
 ```markdown
-[![CargoTrace CI](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CargoTrace CI](https://github.com/sntamgfrh/cargotrace/actions/workflows/ci.yml/badge.svg)](https://github.com/sntamgfrh/cargotrace/actions/workflows/ci.yml)
 ```
 
 ## How to produce the evidence
