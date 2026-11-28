@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/shipments/{{shipmentId}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "estimated_arrival": "2026-11-29T12:00:00"
+    }
+order: 5000

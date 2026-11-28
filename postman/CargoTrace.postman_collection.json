@@ -1,0 +1,1355 @@
+{
+  "info": {
+    "name": "CargoTrace API — UAS Complete Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete API examples for CargoTrace. Configure demoPassword, token, customerToken and resource IDs in the collection/environment. Login scripts store access_token as token."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8000/api"
+    },
+    {
+      "key": "demoPassword",
+      "value": "",
+      "description": "Set this to the unique CARGOTRACE_DEMO_PASSWORD value from your local .env file."
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "customerToken",
+      "value": ""
+    },
+    {
+      "key": "shipmentId",
+      "value": "1"
+    },
+    {
+      "key": "foreignShipmentId",
+      "value": "999999",
+      "description": "Use a non-existing ID (default 999999) or an existing shipment owned by another customer."
+    },
+    {
+      "key": "customerId",
+      "value": "3"
+    },
+    {
+      "key": "carrierId",
+      "value": "1"
+    },
+    {
+      "key": "locationId",
+      "value": "1"
+    },
+    {
+      "key": "exceptionId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 — Authentication",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/register",
+            "description": "Creates a customer account. Use a new email address for each registration.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"API Customer\",\n  \"email\": \"api-customer@example.com\",\n  \"password\": \"{{demoPassword}}\",\n  \"password_confirmation\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login Administrator",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": "Stores the access_token response field in the collection variable token.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@cargotrace.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "401 Wrong credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/login",
+                "description": "Stores the access_token response field in the collection variable token.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"admin@cargotrace.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Email atau password salah.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeded\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.access_token) pm.collectionVariables.set(\"token\", body.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login Customer (save customerToken)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/login",
+            "description": "Save the customer token separately for customer-scope authorization tests.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"customer@cargotrace.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "401 Wrong credentials",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/login",
+                "description": "Save the customer token separately for customer-scope authorization tests.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"customer@cargotrace.test\",\n  \"password\": \"{{demoPassword}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Email atau password salah.\"\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeded\", function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "if (body.access_token) pm.collectionVariables.set(\"customerToken\", body.access_token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Current User",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/user"
+          },
+          "response": []
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/logout"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 — Shipments, Items, Tracking & Exceptions",
+      "item": [
+        {
+          "name": "List Shipments",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments?per_page=10"
+          },
+          "response": [
+            {
+              "name": "401 Missing token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments?per_page=10"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Create Shipment (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomor_resi\": \"CT-API-{{$guid}}\",\n  \"nama_pengirim\": \"CargoTrace Sender\",\n  \"telepon_pengirim\": \"+62210000001\",\n  \"alamat_pengirim\": \"Jl. Merdeka 1\",\n  \"nama_penerima\": \"CargoTrace Receiver\",\n  \"telepon_penerima\": \"+62210000002\",\n  \"alamat_penerima\": \"Jl. Pelabuhan 2\",\n  \"kota_asal\": \"Jakarta\",\n  \"negara_asal\": \"Indonesia\",\n  \"kota_tujuan\": \"Singapore\",\n  \"negara_tujuan\": \"Singapore\",\n  \"deskripsi_paket\": \"Demo parcel created from Postman\",\n  \"berat\": 3.5,\n  \"jenis_layanan\": \"International Standard\",\n  \"biaya_pengiriman\": 150000,\n  \"customer_id\": \"{{customerId}}\",\n  \"perusahaan_pengiriman_id\": \"{{carrierId}}\",\n  \"lokasi_asal_id\": \"{{locationId}}\",\n  \"lokasi_tujuan_id\": \"{{locationId}}\",\n  \"jenis_barang\": \"General goods\",\n  \"volume\": 0.02,\n  \"estimasi_keberangkatan\": \"2026-11-25T08:00:00\",\n  \"perkiraan_tiba\": \"2026-11-28T08:00:00\",\n  \"delay_threshold_hours\": 12\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nomor_resi\": \"CT-API-{{$guid}}\",\n  \"nama_pengirim\": \"CargoTrace Sender\",\n  \"telepon_pengirim\": \"+62210000001\",\n  \"alamat_pengirim\": \"Jl. Merdeka 1\",\n  \"nama_penerima\": \"CargoTrace Receiver\",\n  \"telepon_penerima\": \"+62210000002\",\n  \"alamat_penerima\": \"Jl. Pelabuhan 2\",\n  \"kota_asal\": \"Jakarta\",\n  \"negara_asal\": \"Indonesia\",\n  \"kota_tujuan\": \"Singapore\",\n  \"negara_tujuan\": \"Singapore\",\n  \"deskripsi_paket\": \"Demo parcel created from Postman\",\n  \"berat\": 3.5,\n  \"jenis_layanan\": \"International Standard\",\n  \"biaya_pengiriman\": 150000,\n  \"customer_id\": \"{{customerId}}\",\n  \"perusahaan_pengiriman_id\": \"{{carrierId}}\",\n  \"lokasi_asal_id\": \"{{locationId}}\",\n  \"lokasi_tujuan_id\": \"{{locationId}}\",\n  \"jenis_barang\": \"General goods\",\n  \"volume\": 0.02,\n  \"estimasi_keberangkatan\": \"2026-11-25T08:00:00\",\n  \"perkiraan_tiba\": \"2026-11-28T08:00:00\",\n  \"delay_threshold_hours\": 12\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The nomor resi field is required. (and 5 more errors)\",\n  \"errors\": {\n    \"nomor_resi\": [\n      \"The nomor resi field is required.\"\n    ],\n    \"berat\": [\n      \"The berat field must be at least 0.01.\"\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Shipment created\", function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) pm.collectionVariables.set(\"shipmentId\", body.data.id.toString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Shipment Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+          },
+          "response": [
+            {
+              "name": "401 Missing token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            },
+            {
+              "name": "404 Not found / not yours",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Resource not found.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Shipment (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"catatan\": \"Updated through Postman\",\n  \"delay_threshold_hours\": 18\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Update Shipment (PATCH)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estimated_arrival\": \"2026-11-29T12:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shipment Items",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/items"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Shipment Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_barang\": \"Electronic components\",\n  \"deskripsi\": \"Protected demo item\",\n  \"kuantitas\": 2,\n  \"berat\": 1.25,\n  \"volume\": 0.01\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Shipment Tracking",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/tracking"
+          },
+          "response": []
+        },
+        {
+          "name": "Add Tracking Event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/tracking",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"booked\",\n  \"lokasi\": \"Jakarta, Indonesia\",\n  \"keterangan\": \"Shipment booked at origin facility\",\n  \"waktu_kejadian\": \"2026-11-25T09:00:00\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Invalid status transition",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments/{{shipmentId}}/tracking",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"booked\",\n  \"lokasi\": \"Jakarta, Indonesia\",\n  \"keterangan\": \"Shipment booked at origin facility\",\n  \"waktu_kejadian\": \"2026-11-25T09:00:00\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Transisi status dari created ke delivered tidak diizinkan.\",\n  \"errors\": {\n    \"status\": [\n      \"Transisi status dari created ke delivered tidak diizinkan.\"\n    ]\n  }\n}"
+            },
+            {
+              "name": "403 Customer cannot add events",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments/{{shipmentId}}/tracking",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"booked\",\n  \"lokasi\": \"Jakarta, Indonesia\",\n  \"keterangan\": \"Shipment booked at origin facility\",\n  \"waktu_kejadian\": \"2026-11-25T09:00:00\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Shipment Exceptions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/exceptions"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Exception",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}/exceptions",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"jenis\": \"WEATHER_DELAY\",\n  \"severity\": \"MEDIUM\",\n  \"deskripsi\": \"Heavy rain reported near the route\",\n  \"detected_at\": \"2026-11-25T10:00:00\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Exception created\", function () { pm.response.to.have.status(201); });",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) pm.collectionVariables.set(\"exceptionId\", body.data.id.toString());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Archive Shipment (DELETE)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+          },
+          "response": [
+            {
+              "name": "403 Not an administrator",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments/{{shipmentId}}"
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 — Reference Data & Operations",
+      "item": [
+        {
+          "name": "List Carriers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/carriers"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Carrier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/carriers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_perusahaan\": \"Demo Global Logistics\",\n  \"kode_perusahaan\": \"DGL-API-01\",\n  \"email\": \"ops@demo-logistics.example\",\n  \"telepon\": \"+62219990000\",\n  \"alamat\": \"Jl. Logistik 10\",\n  \"kota\": \"Jakarta\",\n  \"negara\": \"Indonesia\",\n  \"website\": \"https://example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "403 Not an administrator",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/carriers",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_perusahaan\": \"Demo Global Logistics\",\n  \"kode_perusahaan\": \"DGL-API-01\",\n  \"email\": \"ops@demo-logistics.example\",\n  \"telepon\": \"+62219990000\",\n  \"alamat\": \"Jl. Logistik 10\",\n  \"kota\": \"Jakarta\",\n  \"negara\": \"Indonesia\",\n  \"website\": \"https://example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"This action is unauthorized.\"\n}"
+            },
+            {
+              "name": "422 Duplicate code",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/carriers",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_perusahaan\": \"Demo Global Logistics\",\n  \"kode_perusahaan\": \"DGL-API-01\",\n  \"email\": \"ops@demo-logistics.example\",\n  \"telepon\": \"+62219990000\",\n  \"alamat\": \"Jl. Logistik 10\",\n  \"kota\": \"Jakarta\",\n  \"negara\": \"Indonesia\",\n  \"website\": \"https://example.com\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The kode perusahaan has already been taken.\",\n  \"errors\": {\n    \"kode_perusahaan\": [\n      \"The kode perusahaan has already been taken.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Locations",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/locations"
+          },
+          "response": []
+        },
+        {
+          "name": "Create Location",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/locations",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nama_lokasi\": \"Jakarta API Hub\",\n  \"jenis_lokasi\": \"WAREHOUSE\",\n  \"kota\": \"Jakarta\",\n  \"negara\": \"Indonesia\",\n  \"alamat\": \"Jl. Pelabuhan 1\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"keterangan\": \"Postman example location\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Invalid coordinates",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/locations",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nama_lokasi\": \"Jakarta API Hub\",\n  \"jenis_lokasi\": \"WAREHOUSE\",\n  \"kota\": \"Jakarta\",\n  \"negara\": \"Indonesia\",\n  \"alamat\": \"Jl. Pelabuhan 1\",\n  \"latitude\": -6.2088,\n  \"longitude\": 106.8456,\n  \"keterangan\": \"Postman example location\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The latitude field must be between -90 and 90.\",\n  \"errors\": {\n    \"latitude\": [\n      \"The latitude field must be between -90 and 90.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Geocode",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/geocode?q=Jakarta%2C%20Indonesia"
+          },
+          "response": []
+        },
+        {
+          "name": "Notifications",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/notifications"
+          },
+          "response": []
+        },
+        {
+          "name": "Audit Logs (Administrator)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/audit-logs"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 — Exception Lifecycle",
+      "item": [
+        {
+          "name": "Update Exception — OPEN to INVESTIGATING",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/exceptions/{{exceptionId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"INVESTIGATING\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Invalid exception transition",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/exceptions/{{exceptionId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"INVESTIGATING\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Transisi exception dari RESOLVED ke OPEN tidak diizinkan.\",\n  \"errors\": {\n    \"status\": [\n      \"Transisi exception dari RESOLVED ke OPEN tidak diizinkan.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Exception — INVESTIGATING to RESOLVED",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/exceptions/{{exceptionId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"RESOLVED\",\n  \"deskripsi\": \"Issue has been resolved and verified.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Invalid exception transition",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/exceptions/{{exceptionId}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"RESOLVED\",\n  \"deskripsi\": \"Issue has been resolved and verified.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Transisi exception dari RESOLVED ke OPEN tidak diizinkan.\",\n  \"errors\": {\n    \"status\": [\n      \"Transisi exception dari RESOLVED ke OPEN tidak diizinkan.\"\n    ]\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "05 — Authorization & Validation Examples",
+      "item": [
+        {
+          "name": "401 — Request without token",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/shipments",
+            "description": "Expected: 401 Unauthenticated."
+          },
+          "response": [
+            {
+              "name": "401 Missing token",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/shipments",
+                "description": "Expected: 401 Unauthenticated."
+              },
+              "status": "Unauthorized",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"Unauthenticated.\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "403 — Customer cannot create shipment",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments",
+            "description": "Use Bearer {{customerToken}}. Expected: 403. This request intentionally demonstrates role authorization.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomor_resi\": \"CT-FORBIDDEN-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{customerToken}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments",
+                "description": "Use Bearer {{customerToken}}. Expected: 403. This request intentionally demonstrates role authorization.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nomor_resi\": \"CT-FORBIDDEN-01\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The nomor resi field is required. (and 5 more errors)\",\n  \"errors\": {\n    \"nomor_resi\": [\n      \"The nomor resi field is required.\"\n    ],\n    \"berat\": [\n      \"The berat field must be at least 0.01.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "422 — Invalid shipment payload",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}",
+                "type": "text"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments",
+            "description": "Expected: 422 validation error. This request intentionally omits required fields and sends an invalid weight.",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nomor_resi\": \"\",\n  \"berat\": -1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "response": [
+            {
+              "name": "422 Validation error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{token}}",
+                    "type": "text"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json",
+                    "type": "text"
+                  }
+                ],
+                "url": "{{baseUrl}}/shipments",
+                "description": "Expected: 422 validation error. This request intentionally omits required fields and sends an invalid weight.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nomor_resi\": \"\",\n  \"berat\": -1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Content",
+              "code": 422,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"message\": \"The nomor resi field is required. (and 5 more errors)\",\n  \"errors\": {\n    \"nomor_resi\": [\n      \"The nomor resi field is required.\"\n    ],\n    \"berat\": [\n      \"The berat field must be at least 0.01.\"\n    ]\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "404 — Customer requests another customer shipment",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{customerToken}}",
+                "type": "text"
+              }
+            ],
+            "url": "{{baseUrl}}/shipments/{{foreignShipmentId}}",
+            "description": "Use Bearer {{customerToken}}. The default ID is a non-existing ID to demonstrate a 404. To test ownership filtering specifically, replace it with an existing shipment owned by a different customer."
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

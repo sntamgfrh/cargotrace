@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/shipments/{{shipmentId}}"
+method: PUT
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "catatan": "Updated through Postman",
+      "delay_threshold_hours": 18
+    }
+order: 4000

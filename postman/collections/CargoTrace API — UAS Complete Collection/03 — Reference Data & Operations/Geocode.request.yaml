@@ -1,0 +1,8 @@
+$kind: http-request
+url: "{{baseUrl}}/geocode?q=Jakarta%2C%20Indonesia"
+method: GET
+headers:
+  Authorization: Bearer {{token}}
+queryParams:
+  q: Jakarta%2C%20Indonesia
+order: 5000

@@ -1,0 +1,16 @@
+$kind: http-request
+description: Creates a customer account. Use a new email address for each registration.
+url: "{{baseUrl}}/register"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "API Customer",
+      "email": "api-customer@example.com",
+      "password": "{{demoPassword}}",
+      "password_confirmation": "{{demoPassword}}"
+    }
+order: 1000

@@ -1,0 +1,33 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/shipments"
+  method: POST
+  headers:
+    Authorization: Bearer {{customerToken}}
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "nomor_resi": "CT-FORBIDDEN-01"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "The nomor resi field is required. (and 5 more errors)",
+        "errors": {
+          "nomor_resi": [
+            "The nomor resi field is required."
+          ],
+          "berat": [
+            "The berat field must be at least 0.01."
+          ]
+        }
+      }
+order: 1000

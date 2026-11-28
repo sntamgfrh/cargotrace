@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-label="Ilustrasi logistik global">
+<defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10233e"/><stop offset="1" stop-color="#1d4f82"/></linearGradient>
+ <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#2b80b8"/><stop offset="1" stop-color="#123b65"/></linearGradient>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<circle cx="940" cy="120" r="190" fill="#4b9be8" opacity=".12"/>
+<path d="M0 455 Q180 420 360 455 T720 455 T1200 455 V675 H0Z" fill="url(#sea)"/>
+<path d="M160 430h780l-95 105H270z" fill="#d9e8f5"/>
+<path d="M235 360h150v70H235zM395 330h150v100H395zM555 360h150v70H555zM715 325h150v105H715z" fill="#4388ff"/>
+<path d="M235 360h150v14H235zM395 330h150v14H395zM555 360h150v14H555zM715 325h150v14H715z" fill="#8fc4ff"/>
+<path d="M170 430h770l-42 46H212z" fill="#f3f7fb"/>
+<path d="M560 260h12v70h-12zM566 260l150 60H566z" fill="#eaf4ff" opacity=".9"/>
+<path d="M0 535 Q200 510 400 535 T800 535 T1200 535" fill="none" stroke="#8bd0ff" stroke-width="5" opacity=".45"/>
+<g fill="#eaf4ff" opacity=".85"><circle cx="140" cy="145" r="5"/><circle cx="220" cy="210" r="4"/><circle cx="1020" cy="260" r="5"/><circle cx="880" cy="200" r="3"/></g>
+<text x="70" y="95" fill="#d9ebff" font-family="Arial,sans-serif" font-size="30" font-weight="700" letter-spacing="5">CARGOTRACE · GLOBAL LOGISTICS</text>
+<text x="70" y="145" fill="#ffffff" font-family="Arial,sans-serif" font-size="48" font-weight="700">Global Shipment News</text>
+</svg>

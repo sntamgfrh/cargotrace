@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/audit-logs"
+method: GET
+headers:
+  Authorization: Bearer {{token}}
+order: 7000

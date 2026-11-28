@@ -1,0 +1,37 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/carriers"
+  method: POST
+  headers:
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "nama_perusahaan": "Demo Global Logistics",
+        "kode_perusahaan": "DGL-API-01",
+        "email": "ops@demo-logistics.example",
+        "telepon": "+62219990000",
+        "alamat": "Jl. Logistik 10",
+        "kota": "Jakarta",
+        "negara": "Indonesia",
+        "website": "https://example.com"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "The kode perusahaan has already been taken.",
+        "errors": {
+          "kode_perusahaan": [
+            "The kode perusahaan has already been taken."
+          ]
+        }
+      }
+order: 2000

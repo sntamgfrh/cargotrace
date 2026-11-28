@@ -1,0 +1,15 @@
+$kind: http-request
+description: "Use Bearer {{customerToken}}. Expected: 403. This request intentionally demonstrates role authorization."
+url: "{{baseUrl}}/shipments"
+method: POST
+headers:
+  Authorization: Bearer {{customerToken}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nomor_resi": "CT-FORBIDDEN-01"
+    }
+examples: ./.resources/403 — Customer cannot create shipment.resources/examples
+order: 2000

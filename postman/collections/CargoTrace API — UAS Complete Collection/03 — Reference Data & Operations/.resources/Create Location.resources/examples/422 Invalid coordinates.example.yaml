@@ -1,0 +1,37 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/locations"
+  method: POST
+  headers:
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "nama_lokasi": "Jakarta API Hub",
+        "jenis_lokasi": "WAREHOUSE",
+        "kota": "Jakarta",
+        "negara": "Indonesia",
+        "alamat": "Jl. Pelabuhan 1",
+        "latitude": -6.2088,
+        "longitude": 106.8456,
+        "keterangan": "Postman example location"
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "The latitude field must be between -90 and 90.",
+        "errors": {
+          "latitude": [
+            "The latitude field must be between -90 and 90."
+          ]
+        }
+      }
+order: 1000

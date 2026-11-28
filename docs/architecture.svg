@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+  <title id="title">CargoTrace layered architecture</title>
+  <desc id="desc">Browser and Postman requests flow through routes, authentication and policies into controllers, business services, Eloquent models and MySQL. External services and frontend map and chart libraries are shown as supporting integrations.</desc>
+  <defs>
+    <linearGradient id="panel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#162943"/><stop offset="1" stop-color="#0d1b2f"/></linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#4388ff"/><stop offset="1" stop-color="#2cc98b"/></linearGradient>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="3" orient="auto"><path d="M0 0 L0 6 L8 3 z" fill="#7caeff"/></marker>
+    <style>
+      .bg{fill:#07111f}.box{fill:url(#panel);stroke:#335175;stroke-width:2;rx:18}.title{font:700 26px Inter,Arial,sans-serif;fill:#f4f8ff}.head{font:700 19px Inter,Arial,sans-serif;fill:#f4f8ff}.sub{font:14px Inter,Arial,sans-serif;fill:#a9bdd7}.arrow{stroke:#7caeff;stroke-width:3;fill:none;marker-end:url(#arrow)}.label{font:600 14px Inter,Arial,sans-serif;fill:#90b9ff}.small{font:13px Inter,Arial,sans-serif;fill:#c7d6e9}
+    </style>
+  </defs>
+  <rect class="bg" width="1400" height="760"/>
+  <text x="60" y="58" class="title">CargoTrace · Layered Application Architecture</text>
+  <rect x="60" y="100" width="230" height="110" class="box"/>
+  <text x="175" y="145" text-anchor="middle" class="head">Browser / Postman</text>
+  <text x="175" y="174" text-anchor="middle" class="sub">Web UI · REST API</text>
+  <path class="arrow" d="M290 155 H355"/>
+  <rect x="365" y="100" width="260" height="110" class="box"/>
+  <text x="495" y="142" text-anchor="middle" class="head">Routes + Middleware</text>
+  <text x="495" y="172" text-anchor="middle" class="sub">Auth · Throttle · Role checks</text>
+  <path class="arrow" d="M625 155 H690"/>
+  <rect x="700" y="100" width="260" height="110" class="box"/>
+  <text x="830" y="142" text-anchor="middle" class="head">Policies + Validation</text>
+  <text x="830" y="172" text-anchor="middle" class="sub">Ownership · Input rules</text>
+  <path class="arrow" d="M960 155 H1025"/>
+  <rect x="1035" y="100" width="300" height="110" class="box"/>
+  <text x="1185" y="142" text-anchor="middle" class="head">Controllers + API Resources</text>
+  <text x="1185" y="172" text-anchor="middle" class="sub">HTTP response shaping</text>
+  <path class="arrow" d="M1185 210 V270 H1060 V315"/>
+  <rect x="825" y="325" width="470" height="150" class="box"/>
+  <rect x="825" y="325" width="470" height="8" fill="url(#accent)" rx="4"/>
+  <text x="1060" y="372" text-anchor="middle" class="head">Business Service Layer</text>
+  <text x="1060" y="407" text-anchor="middle" class="small">Shipment · Tracking Lifecycle · ETA · Exception</text>
+  <text x="1060" y="437" text-anchor="middle" class="small">Audit logging · Notifications</text>
+  <path class="arrow" d="M825 400 H690"/>
+  <rect x="365" y="325" width="315" height="150" class="box"/>
+  <text x="522" y="372" text-anchor="middle" class="head">Eloquent Models</text>
+  <text x="522" y="407" text-anchor="middle" class="small">Relations · Casts · Soft deletes</text>
+  <text x="522" y="437" text-anchor="middle" class="small">Shipment aggregate</text>
+  <path class="arrow" d="M522 475 V545"/>
+  <rect x="365" y="555" width="315" height="125" class="box"/>
+  <text x="522" y="604" text-anchor="middle" class="head">MySQL Database</text>
+  <text x="522" y="635" text-anchor="middle" class="sub">Shipments · Tracking · Exceptions</text>
+  <path class="arrow" d="M1060 475 V545"/>
+  <rect x="825" y="555" width="470" height="125" class="box"/>
+  <text x="1060" y="601" text-anchor="middle" class="head">External Services</text>
+  <text x="1060" y="634" text-anchor="middle" class="sub">Photon · Open-Meteo · GDELT · OSM / RainViewer</text>
+  <path class="arrow" d="M175 210 V270 H190 V325"/>
+  <rect x="60" y="325" width="245" height="150" class="box"/>
+  <text x="182" y="372" text-anchor="middle" class="head">Frontend</text>
+  <text x="182" y="407" text-anchor="middle" class="small">Blade · Custom CSS</text>
+  <text x="182" y="437" text-anchor="middle" class="small">Leaflet · Chart.js</text>
+  <path class="arrow" d="M305 400 H365"/>
+  <text x="60" y="720" class="label">HTTP handling is separated from business rules and persistence.</text>
+</svg>

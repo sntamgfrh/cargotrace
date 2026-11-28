@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/shipments/{{shipmentId}}"
+method: GET
+headers:
+  Authorization: Bearer {{token}}
+examples: ./.resources/Shipment Detail.resources/examples
+order: 3000

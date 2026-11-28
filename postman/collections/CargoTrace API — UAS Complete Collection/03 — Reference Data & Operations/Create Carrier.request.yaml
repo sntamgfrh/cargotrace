@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/carriers"
+method: POST
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nama_perusahaan": "Demo Global Logistics",
+      "kode_perusahaan": "DGL-API-01",
+      "email": "ops@demo-logistics.example",
+      "telepon": "+62219990000",
+      "alamat": "Jl. Logistik 10",
+      "kota": "Jakarta",
+      "negara": "Indonesia",
+      "website": "https://example.com"
+    }
+examples: ./.resources/Create Carrier.resources/examples
+order: 2000

@@ -1,0 +1,13 @@
+$kind: collection
+description: Complete API examples for CargoTrace. Configure demoPassword, token, customerToken and resource IDs in the collection/environment. Login scripts store access_token as token.
+variables:
+  baseUrl: http://127.0.0.1:8000/api
+  demoPassword: ""
+  token: ""
+  customerToken: ""
+  shipmentId: "1"
+  foreignShipmentId: "999999"
+  customerId: "3"
+  carrierId: "1"
+  locationId: "1"
+  exceptionId: "1"

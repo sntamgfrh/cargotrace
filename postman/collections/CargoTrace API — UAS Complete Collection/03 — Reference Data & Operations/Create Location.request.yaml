@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/locations"
+method: POST
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nama_lokasi": "Jakarta API Hub",
+      "jenis_lokasi": "WAREHOUSE",
+      "kota": "Jakarta",
+      "negara": "Indonesia",
+      "alamat": "Jl. Pelabuhan 1",
+      "latitude": -6.2088,
+      "longitude": 106.8456,
+      "keterangan": "Postman example location"
+    }
+examples: ./.resources/Create Location.resources/examples
+order: 4000

@@ -1,0 +1,44 @@
+$kind: http-request
+url: "{{baseUrl}}/shipments"
+method: POST
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nomor_resi": "CT-API-{{$guid}}",
+      "nama_pengirim": "CargoTrace Sender",
+      "telepon_pengirim": "+62210000001",
+      "alamat_pengirim": "Jl. Merdeka 1",
+      "nama_penerima": "CargoTrace Receiver",
+      "telepon_penerima": "+62210000002",
+      "alamat_penerima": "Jl. Pelabuhan 2",
+      "kota_asal": "Jakarta",
+      "negara_asal": "Indonesia",
+      "kota_tujuan": "Singapore",
+      "negara_tujuan": "Singapore",
+      "deskripsi_paket": "Demo parcel created from Postman",
+      "berat": 3.5,
+      "jenis_layanan": "International Standard",
+      "biaya_pengiriman": 150000,
+      "customer_id": "{{customerId}}",
+      "perusahaan_pengiriman_id": "{{carrierId}}",
+      "lokasi_asal_id": "{{locationId}}",
+      "lokasi_tujuan_id": "{{locationId}}",
+      "jenis_barang": "General goods",
+      "volume": 0.02,
+      "estimasi_keberangkatan": "2026-11-25T08:00:00",
+      "perkiraan_tiba": "2026-11-28T08:00:00",
+      "delay_threshold_hours": 12
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Shipment created", function () { pm.response.to.have.status(201); });
+      const body = pm.response.json();
+      if (body.data && body.data.id) pm.collectionVariables.set("shipmentId", body.data.id.toString());
+    language: text/javascript
+examples: ./.resources/Create Shipment (201).resources/examples
+order: 2000

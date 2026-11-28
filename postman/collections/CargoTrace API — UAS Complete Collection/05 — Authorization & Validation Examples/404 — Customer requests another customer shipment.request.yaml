@@ -1,0 +1,7 @@
+$kind: http-request
+description: Use Bearer {{customerToken}}. The default ID is a non-existing ID to demonstrate a 404. To test ownership filtering specifically, replace it with an existing shipment owned by a different customer.
+url: "{{baseUrl}}/shipments/{{foreignShipmentId}}"
+method: GET
+headers:
+  Authorization: Bearer {{customerToken}}
+order: 4000

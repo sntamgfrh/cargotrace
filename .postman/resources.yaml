@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 2797a609-8199-4ffb-8542-da0fe006689a
+
+cloudResources:
+  collections:
+    ../postman/collections/CargoTrace API — UAS Complete Collection: ee8de5fa-4432-4b57-b2d2-e61e91c8e3c8
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/shipments/{{shipmentId}}"
+method: DELETE
+headers:
+  Authorization: Bearer {{token}}
+examples: ./.resources/Archive Shipment (DELETE).resources/examples
+order: 12000

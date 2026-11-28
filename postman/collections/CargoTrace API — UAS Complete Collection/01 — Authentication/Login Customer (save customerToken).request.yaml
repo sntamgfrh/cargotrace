@@ -1,0 +1,22 @@
+$kind: http-request
+description: Save the customer token separately for customer-scope authorization tests.
+url: "{{baseUrl}}/login"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "customer@cargotrace.test",
+      "password": "{{demoPassword}}"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test("Login succeeded", function () { pm.response.to.have.status(200); });
+      const body = pm.response.json();
+      if (body.access_token) pm.collectionVariables.set("customerToken", body.access_token);
+    language: text/javascript
+examples: ./.resources/Login Customer (save customerToken).resources/examples
+order: 3000

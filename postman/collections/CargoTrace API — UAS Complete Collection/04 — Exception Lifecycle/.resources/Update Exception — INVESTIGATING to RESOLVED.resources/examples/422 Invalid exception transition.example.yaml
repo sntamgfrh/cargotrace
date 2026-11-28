@@ -1,0 +1,31 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/exceptions/{{exceptionId}}"
+  method: PATCH
+  headers:
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": "RESOLVED",
+        "deskripsi": "Issue has been resolved and verified."
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Transisi exception dari RESOLVED ke OPEN tidak diizinkan.",
+        "errors": {
+          "status": [
+            "Transisi exception dari RESOLVED ke OPEN tidak diizinkan."
+          ]
+        }
+      }
+order: 1000

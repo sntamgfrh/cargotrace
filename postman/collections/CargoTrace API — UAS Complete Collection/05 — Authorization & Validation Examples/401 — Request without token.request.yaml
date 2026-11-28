@@ -1,0 +1,6 @@
+$kind: http-request
+description: "Expected: 401 Unauthenticated."
+url: "{{baseUrl}}/shipments"
+method: GET
+examples: ./.resources/401 — Request without token.resources/examples
+order: 1000

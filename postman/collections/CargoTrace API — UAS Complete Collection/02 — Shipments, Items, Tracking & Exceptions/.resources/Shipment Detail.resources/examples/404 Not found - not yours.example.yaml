@@ -1,0 +1,19 @@
+$kind: http-example
+name: 404 Not found / not yours
+request:
+  url: "{{baseUrl}}/shipments/{{shipmentId}}"
+  method: GET
+  headers:
+    Authorization: Bearer {{token}}
+response:
+  statusCode: 404
+  statusText: Not Found
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Resource not found."
+      }
+order: 2000

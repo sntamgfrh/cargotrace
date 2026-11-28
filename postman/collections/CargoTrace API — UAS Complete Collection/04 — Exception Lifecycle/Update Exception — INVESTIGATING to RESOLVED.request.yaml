@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/exceptions/{{exceptionId}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "RESOLVED",
+      "deskripsi": "Issue has been resolved and verified."
+    }
+examples: ./.resources/Update Exception — INVESTIGATING to RESOLVED.resources/examples
+order: 2000

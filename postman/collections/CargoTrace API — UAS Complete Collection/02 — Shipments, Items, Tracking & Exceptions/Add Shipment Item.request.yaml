@@ -1,0 +1,17 @@
+$kind: http-request
+url: "{{baseUrl}}/shipments/{{shipmentId}}/items"
+method: POST
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nama_barang": "Electronic components",
+      "deskripsi": "Protected demo item",
+      "kuantitas": 2,
+      "berat": 1.25,
+      "volume": 0.01
+    }
+order: 7000

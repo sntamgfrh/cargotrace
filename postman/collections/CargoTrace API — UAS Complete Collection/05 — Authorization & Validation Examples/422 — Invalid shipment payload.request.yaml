@@ -1,0 +1,16 @@
+$kind: http-request
+description: "Expected: 422 validation error. This request intentionally omits required fields and sends an invalid weight."
+url: "{{baseUrl}}/shipments"
+method: POST
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "nomor_resi": "",
+      "berat": -1
+    }
+examples: ./.resources/422 — Invalid shipment payload.resources/examples
+order: 3000

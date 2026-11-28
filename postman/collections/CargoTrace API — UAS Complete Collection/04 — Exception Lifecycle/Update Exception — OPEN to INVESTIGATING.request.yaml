@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/exceptions/{{exceptionId}}"
+method: PATCH
+headers:
+  Authorization: Bearer {{token}}
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "status": "INVESTIGATING"
+    }
+examples: ./.resources/Update Exception — OPEN to INVESTIGATING.resources/examples
+order: 1000

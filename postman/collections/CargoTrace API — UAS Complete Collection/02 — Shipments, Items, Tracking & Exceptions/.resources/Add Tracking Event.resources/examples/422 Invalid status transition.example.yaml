@@ -1,0 +1,35 @@
+$kind: http-example
+request:
+  url: "{{baseUrl}}/shipments/{{shipmentId}}/tracking"
+  method: POST
+  headers:
+    Authorization: Bearer {{token}}
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "status": "booked",
+        "lokasi": "Jakarta, Indonesia",
+        "keterangan": "Shipment booked at origin facility",
+        "waktu_kejadian": "2026-11-25T09:00:00",
+        "latitude": -6.2088,
+        "longitude": 106.8456
+      }
+response:
+  statusCode: 422
+  statusText: Unprocessable Content
+  headers:
+    Content-Type: application/json
+  body:
+    type: json
+    content: |-
+      {
+        "message": "Transisi status dari created ke delivered tidak diizinkan.",
+        "errors": {
+          "status": [
+            "Transisi status dari created ke delivered tidak diizinkan."
+          ]
+        }
+      }
+order: 1000
