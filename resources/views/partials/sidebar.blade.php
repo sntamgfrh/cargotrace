@@ -39,6 +39,7 @@
             ['Pelacakan Pengiriman', 'operator.pelacakan', 'pin', ['operator.pelacakan']],
             ['Manajemen Kendala', 'operator.kendala.index', 'alert', ['operator.kendala.*']],
             ['Peta dan Rute', 'operator.peta', 'map', ['operator.peta']],
+            ['Manajemen Armada', 'armada.index', 'truck', ['armada.*']],
             ['Berita Logistik', 'berita.index', 'news', ['berita.*']],
         ];
         $__caption = 'PLATFORM LOGISTIK GLOBAL';
