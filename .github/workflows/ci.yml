@@ -35,6 +35,12 @@ jobs:
           extensions: bcmath, ctype, curl, dom, fileinfo, mbstring, openssl, pdo_sqlite, sqlite3, tokenizer, xml, xmlwriter, zip
           coverage: none
 
+                - name: Prepare environment file
+        run: php -r "file_exists('.env') || copy('.env.example', '.env');"
+
+      - name: Install Composer dependencies
+        run: composer install --prefer-dist --no-interaction --no-progress
+
       - name: Install Composer dependencies
         run: composer install --prefer-dist --no-interaction --no-progress
 
