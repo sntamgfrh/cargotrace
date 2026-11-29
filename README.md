@@ -2,368 +2,358 @@
 
 # CargoTrace — Global Shipment Visibility & Tracking Platform
 
-CargoTrace is a Laravel-based shipment tracking and monitoring platform for administrators, logistics operators and customers. It combines shipment management, a historical tracking timeline, deterministic ETA and delay evaluation, exception management, interactive maps, external data integrations, role-based access control, a REST API, an audit log and an operational dashboard.
+CargoTrace is a Laravel web application that lets logistics companies and their customers follow shipments from booking to delivery. Operators record tracking events, the system evaluates delays with explicit rules, and customers see their own shipments on a timeline and a map.
 
-This project was built for the **Web Programming 2 — Final Project (UAS)**.
+Built for the **Web Programming 2 — Final Project (UAS)**.
+
+## Table of contents
+
+1. [Live demo](#live-demo)
+2. [Problem and solution](#problem-and-solution)
+3. [Features](#features)
+4. [User roles](#user-roles)
+5. [Tech stack](#tech-stack)
+6. [Architecture](#architecture)
+7. [Database design (ERD)](#database-design-erd)
+8. [Business rules](#business-rules)
+9. [REST API](#rest-api)
+10. [Local setup](#local-setup)
+11. [Testing](#testing)
+12. [Deployment](#deployment)
+13. [Project documentation](#project-documentation)
+14. [Attribution](#attribution)
+15. [Known limitations and future work](#known-limitations-and-future-work)
+16. [Team](#team)
 
 ## Live demo
 
 | Item | Value |
 |---|---|
-| Live URL | `<ADD-LIVE-URL-HERE>` |
-| Administrator | `admin@cargotrace.test` — login at `/administrator/login` |
-| Logistics Operator | `operator@cargotrace.test` — login at `/operator/login` |
-| Customer | `customer@cargotrace.test` — login at `/customer/login` |
-| Demo password | `<ADD-DEMO-PASSWORD-HERE>` (only for the public demo instance) |
+| Live URL | <https://cargotrace-exx1.ethiodeploy.app> |
+| Administrator | `admin@cargotrace.test` (login at `/administrator/login`) |
+| Logistics Operator | `operator@cargotrace.test` (login at `/operator/login`) |
+| Customer | `customer@cargotrace.test` (login at `/customer/login`) |
+| Demo password | `CargoTraceDemo!2026` (public demo instance only) |
 
-> Replace the placeholders above after the application is deployed. Do not publish the demo password of any instance that holds real data.
+> Replace the placeholders after deployment. Never publish a password for an instance that holds real data. All shipment data in the demo is synthetic.
 
 ## Problem and solution
 
-Shipment information is scattered, customers cannot see the latest status and journey history, delays and exceptions are not visible in one place, and operators need a dashboard to prioritise follow-up. CargoTrace centralises shipments, carriers, locations and tracking events; shows each journey as a timeline and on a map; detects delays with explicit rules; and exposes operational metrics.
+**Problem.** Shipment information is scattered. Customers cannot see the latest status or journey history, delays and exceptions are not visible in one place, and operators lack a dashboard to decide what to follow up first.
 
-## Main features
+**Solution.** CargoTrace centralises shipments, carriers, locations and tracking events. It shows each journey as a timeline and on a map, detects delays with deterministic rules, manages exceptions, and exposes operational metrics.
 
-- Role-based access for three roles: Administrator, Logistics Operator and Customer.
-- Create, update, archive and manage shipments together with their cargo items.
-- Shipment list with search, filters, sorting and server-side pagination.
-- Controlled shipment lifecycle: `CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED`. Repeated or backward transitions are rejected by the backend.
-- Historical tracking events (time, location, coordinates, description and the user who created the event). Old events are never overwritten.
-- Chronological timeline that visually separates normal events from exception events.
-- ETA and delay evaluation with explicit rules, the reason and values used, configurable severity boundaries, a per-shipment delay threshold and a `threshold_exceeded` dashboard metric.
-- Exception workflow: `OPEN → INVESTIGATING → RESOLVED`, with detection and resolution timestamps.
-- CRUD pages for carriers and locations (administrator) and API endpoints for reference data.
-- Leaflet map with OpenStreetMap, satellite, terrain and transport layers, tracking markers and weather information.
-- Global logistics news, time-zone information, in-app notifications and an audit log.
-- REST API with Bearer-token authentication, validation, authorization, pagination and a Postman collection.
-- Automated feature and unit tests, Docker Compose and a GitHub Actions CI workflow.
+## Features
 
-## User roles and permissions
+- Three roles with server-side authorization: Administrator, Logistics Operator, Customer.
+- Shipment management with cargo items; search, filters, sorting and server-side pagination.
+- Controlled shipment lifecycle `CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED`, validated in the backend.
+- Append-only tracking events (time, location, coordinates, description, creator) shown as a chronological timeline; normal and exception events are visually separated.
+- ETA and delay evaluation with LOW / MEDIUM / HIGH severity, the reason, and the values used.
+- Exception workflow `OPEN → INVESTIGATING → RESOLVED` with detection and resolution timestamps.
+- Leaflet + OpenStreetMap map with origin, destination and tracking markers, plus weather context.
+- Dashboard with database-backed metrics and Chart.js charts.
+- In-app notifications and an audit log of important changes.
+- REST API with token authentication, validation, pagination and a Postman collection.
+- Automated tests, Docker and a GitHub Actions workflow.
+
+## User roles
 
 | Role | Main permissions |
 |---|---|
-| Administrator | Manage users, carriers, locations, fleet references, all shipments, the dashboard and the audit log. |
-| Logistics Operator | Create and update operational shipments, add tracking events, manage exceptions and view operational data. |
-| Customer | View only their own shipments, including ETA, journey history, map and related exceptions. |
+| Administrator | Manage users, carriers, locations and fleet; view all shipments, the dashboard and the audit log. |
+| Logistics Operator | Create and update shipments, add tracking events, manage exceptions. |
+| Customer | View only their own shipments: status, ETA, timeline, map, related exceptions and notifications. |
 
-Authorization is enforced on the server through role middleware and Laravel Policies. When a customer requests a shipment that belongs to another customer, the system answers `404` so that the existence of the record is not disclosed.
+Authorization is enforced on the server by role middleware and Laravel Policies, not only by hiding buttons. A customer who requests another customer's shipment receives `404`, so the record's existence is not disclosed.
 
 ## Tech stack
 
-- PHP 8.3+ and Laravel 13
-- MySQL 8+ (or compatible MariaDB)
-- Blade templates, custom CSS and vanilla JavaScript (Fetch API)
-- Leaflet.js with OpenStreetMap and other tile providers
-- Chart.js 4 for dashboard charts
-- Laravel HTTP Client for geocoding and external services
-- PHPUnit for automated tests
-- Postman for API testing
-- Docker Compose for containerised deployment
-- GitHub Actions for CI
+| Layer | Technology |
+|---|---|
+| Application | PHP 8.3+, Laravel 13, Blade, custom CSS, vanilla JavaScript (Fetch API) |
+| Data | MySQL 8+, Eloquent ORM, migrations and seeders |
+| Integration | Laravel HTTP Client (Photon geocoding, Open-Meteo weather, GDELT news), Leaflet.js + OpenStreetMap, Chart.js 4 |
+| Engineering | Git + GitHub, PHPUnit, Postman, Docker Compose, GitHub Actions |
 
-**UI note:** the interface uses the project's own CSS and inline JavaScript inside Blade templates instead of a Tailwind + Vite build, so `@vite` is not called from the shared layout. `vite.config.js` is kept in case the team later moves to a bundled asset pipeline. Chart.js is loaded only on the dashboard and report pages.
+> **UI note.** The interface uses the project's own CSS and inline JavaScript inside Blade templates instead of a Tailwind + Vite build. API tokens use a small custom hashed bearer-token middleware, not Laravel Sanctum (see [limitations](#known-limitations-and-future-work)).
 
-## System requirements
+## Architecture
 
-- PHP 8.3+ with the extensions `pdo_mysql`, `curl`, `mbstring`, `dom`, `xml`, `xmlwriter`, `simplexml`, `xmlreader`, `ctype`, `fileinfo`, `tokenizer` and `openssl`. Add `pdo_sqlite` to run the automated tests (they use in-memory SQLite).
-- Composer 2
-- MySQL 8+ or compatible MariaDB
-- Node.js/npm is only needed if the frontend is later moved to a bundled asset pipeline.
+Business logic is kept out of controllers. A request moves through these layers:
 
-## Local setup
+```mermaid
+flowchart LR
+    A[Browser / Postman] --> B[Routes + Middleware]
+    B --> C[Policies + Validation]
+    C --> D[Controllers / API Resources]
+    D --> E[Service Layer]
+    E --> F[Eloquent Models]
+    F --> G[(MySQL)]
+    E --> H[Audit log + In-app notifications]
+    D --> I[Laravel HTTP Client]
+    I --> J[Photon / Open-Meteo / GDELT]
+    A --> K[Leaflet + Chart.js]
+    K --> L[OSM and other map tiles]
+```
 
-1. Clone the repository and open a terminal in the project directory.
-
-2. Copy the environment template:
-
-   ```bash
-   cp .env.example .env
-   ```
-
-3. Edit `.env` for your local database:
-
-   ```dotenv
-   APP_ENV=local
-   APP_URL=http://127.0.0.1:8000
-   APP_DEBUG=false
-   DB_DATABASE=cargotrace
-   DB_USERNAME=root
-   DB_PASSWORD=
-   ```
-
-   Laragon and XAMPP usually use the `root` account locally. Never use `root` on a production server.
-
-4. Set a demo password **before** seeding (at least 12 characters; do not reuse a personal password):
-
-   ```dotenv
-   CARGOTRACE_DEMO_PASSWORD=choose-a-strong-demo-password
-   ```
-
-5. Install dependencies and generate the application key:
-
-   ```bash
-   composer install
-   php artisan key:generate
-   ```
-
-6. Create the database, then run migrations and seeders:
-
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   php artisan optimize:clear
-   ```
-
-7. Start the application:
-
-   ```bash
-   php artisan serve
-   ```
-
-8. Open `http://127.0.0.1:8000` in your browser.
-
-The seeder deliberately creates **no** demo accounts when `CARGOTRACE_DEMO_PASSWORD` is empty. No default password is hard-coded in the source code.
-
-For a database that already contains data, use additive migrations and back up first. Do not run `migrate:fresh` on data you still need, because it drops all tables.
-
-### Demo accounts created by the seeder
-
-| Role | Email | Login URL |
+| Layer | Responsibility | Location |
 |---|---|---|
-| Administrator | `admin@cargotrace.test` | `/administrator/login` |
-| Logistics Operator | `operator@cargotrace.test` | `/operator/login` |
-| Customer | `customer@cargotrace.test` | `/customer/login` |
+| Routes + middleware | URL mapping, authentication, role check, throttling | `routes/`, `app/Http/Middleware/` |
+| Policies + validation | Ownership and permission rules, input validation | `app/Policies/`, controllers / form validation |
+| Controllers + API Resources | HTTP only: read the request, call a service, return a view or JSON | `app/Http/Controllers/`, `app/Http/Resources/` |
+| Services | Business rules and database transactions | `app/Services/` |
+| Models | Eloquent entities and relationships | `app/Models/` |
+| External services | Geocoding, weather and news through the HTTP Client with timeouts and error handling | `app/Services/NewsService.php`, `GeocodingController` |
 
-All demo accounts use the password set in `CARGOTRACE_DEMO_PASSWORD`. The demo shipments, tracking events and exceptions are synthetic data.
+Main services:
 
-## Deployment with Docker
+| Service | What it does |
+|---|---|
+| `ShipmentService` | Creates, updates and archives shipments and items; records audit events. |
+| `ShipmentLifecycleService` | Allows only the next valid status and rejects backward or duplicate transitions. |
+| `TrackingService` | Adds tracking events in a transaction and triggers audit and notification. |
+| `EtaService` | Computes delay hours, severity, threshold result and a readable reason. |
+| `ExceptionService` | Creates exceptions and enforces `OPEN → INVESTIGATING → RESOLVED`. |
+| `AuditLogger`, `InAppNotifier` | Write audit entries and in-app notifications. |
 
-Docker Compose runs the Laravel/Apache application and MySQL. On the deployment machine:
+More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/architecture.svg`](docs/architecture.svg).
 
-1. Copy the production template and fill it in:
+## Database design (ERD)
 
-   ```bash
-   cp .env.production.example .env
-   ```
+![CargoTrace simple ERD](docs/img/erd.png)
 
-   Use a dedicated database user (the template uses `cargotrace`, not `root`) and fill in every secret.
+The same diagram as text (renders on GitHub):
 
-2. Generate the Laravel application key before starting the containers, for example on a Linux VPS:
+```mermaid
+erDiagram
+    USERS ||--o{ SHIPMENTS : "owns (customer)"
+    CARRIERS ||--o{ SHIPMENTS : handles
+    LOCATIONS ||--o{ SHIPMENTS : "origin / destination"
+    SHIPMENTS ||--o{ SHIPMENT_ITEMS : contains
+    SHIPMENTS ||--o{ TRACKING_EVENTS : records
+    SHIPMENTS ||--o{ SHIPMENT_EXCEPTIONS : has
+    USERS ||--o{ TRACKING_EVENTS : creates
+    USERS ||--o{ SHIPMENT_EXCEPTIONS : "reports / resolves"
+    USERS ||--o{ AUDIT_LOGS : performs
+    USERS ||--o{ NOTIFICATIONS : receives
 
-   ```bash
-   printf 'APP_KEY=base64:%s\n' "$(openssl rand -base64 32 | tr -d '\n')"
-   ```
+    USERS {
+        bigint id PK
+        string name
+        string email UK
+        string peran
+    }
+    CARRIERS {
+        bigint id PK
+        string kode_perusahaan UK
+        string nama_perusahaan
+    }
+    LOCATIONS {
+        bigint id PK
+        string nama_lokasi
+        decimal latitude
+        decimal longitude
+    }
+    SHIPMENTS {
+        bigint id PK
+        string nomor_resi UK
+        bigint customer_id FK
+        bigint perusahaan_pengiriman_id FK
+        bigint lokasi_asal_id FK
+        bigint lokasi_tujuan_id FK
+        string status
+        datetime estimated_arrival
+    }
+    SHIPMENT_ITEMS {
+        bigint id PK
+        bigint shipment_id FK
+        string nama_barang
+    }
+    TRACKING_EVENTS {
+        bigint id PK
+        bigint pengiriman_id FK
+        bigint user_id FK
+        string status
+        datetime waktu_kejadian
+    }
+    SHIPMENT_EXCEPTIONS {
+        bigint id PK
+        bigint shipment_id FK
+        string jenis
+        string severity
+        string status
+    }
+    NOTIFICATIONS {
+        uuid id PK
+        string notifiable_type
+        bigint notifiable_id
+    }
+    AUDIT_LOGS {
+        bigint id PK
+        bigint user_id FK
+        string aksi
+        string entity_type
+    }
+```
 
-   Put the generated value in `.env`. Also set:
+### Relationships and cardinality
 
-   - `APP_URL`
-   - `APP_DEBUG=false`
-   - `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ROOT_PASSWORD`
-   - `CARGOTRACE_DEMO_PASSWORD`
+| Relationship | Cardinality | Why |
+|---|---|---|
+| `users` → `shipments` | 1 : N | One customer can own many shipments; `customer_id` is nullable. |
+| `carriers` → `shipments` | 1 : N | One carrier handles many shipments. |
+| `locations` → `shipments` | 1 : N (twice) | `lokasi_asal_id` and `lokasi_tujuan_id` both point to `lokasi`, so origin and destination reuse one master table. |
+| `shipments` → `shipment_items` | 1 : N | A shipment carries several cargo lines; items are deleted with the shipment. |
+| `shipments` → `tracking_events` | 1 : N | Journey history. Rows are only added, never overwritten. |
+| `shipments` → `shipment_exceptions` | 1 : N | A shipment can have several incidents over time. |
+| `users` → `tracking_events`, `shipment_exceptions`, `audit_logs` | 1 : N | Records who created, resolved or changed something. The key is set to null if the user is deleted. |
+| `users` → `notifications` | 1 : N (polymorphic) | Laravel database notifications use `notifiable_type` + `notifiable_id`. |
 
-   Use strong, unique passwords. Never commit `.env` to GitHub.
+### Design decisions
 
-3. Protect the server with HTTPS, for example through a reverse proxy such as Caddy or Nginx.
+- **`shipments` is the aggregate root.** Items, tracking events and exceptions all hang off it.
+- **Tracking history is append-only.** The current location comes from the latest valid event, so old events stay as evidence.
+- **Status is validated in the service layer.** The column is a string, and `ShipmentLifecycleService` decides which transition is allowed.
+- **Soft delete only on `shipments`.** The API "delete" archives the record so history is preserved.
+- **Unique keys:** user email, shipment number, carrier code, fleet code, route code.
+- **Indexes** on `shipments(status, created_at)`, `shipments(customer_id, status)`, `riwayat_pengiriman(pengiriman_id, waktu_kejadian)` and `shipment_exceptions(shipment_id, detected_at)` for dashboard, customer lists and timelines.
+- **Indonesian table names are kept** to avoid a destructive rename. Mapping to the brief:
 
-4. Build and start the containers:
+| Name in the brief | Physical table |
+|---|---|
+| `carriers` | `perusahaan_pengiriman` |
+| `locations` | `lokasi` |
+| `tracking_events` | `riwayat_pengiriman` |
 
-   ```bash
-   docker compose up -d --build
-   ```
+Extra tables not in the diagram above: `armada` (fleet), `tahapan_transportasi` (ordered transport legs per shipment), `rute_pengiriman` (reusable routes) and the legacy `kurir`. The full data dictionary is in [`docs/ERD.md`](docs/ERD.md).
 
-5. Seed demonstration data only when this is appropriate for the environment:
+## Business rules
 
-   ```bash
-   docker compose exec app php artisan db:seed --force
-   ```
-
-The application container runs migrations at startup. Database data and Laravel storage live in Docker named volumes.
-
-The included Compose configuration is a baseline. It does not replace HTTPS, a firewall, database backups, server monitoring or secret management on the VPS or hosting provider you choose.
-
-## System rules and configuration
-
-### Shipment status flow
+**Shipment status** moves one step forward at a time. Repeating or going backward is rejected, and `DELIVERED` is terminal.
 
 ```text
 CREATED → BOOKED → PICKED_UP → IN_TRANSIT → DELIVERED
 ```
 
-A status can only move forward one step at a time. The system rejects a transition that repeats the current status or moves backward. `DELIVERED` is the terminal status of the normal flow.
+**ETA and delay.** If the latest ETA is later than the expected arrival, the shipment is delayed. Without an ETA, a shipment that is not delivered and past its expected arrival is delayed. The result includes timestamps, delay hours, reason and thresholds.
 
-### ETA and delay evaluation
+| Delay | Severity |
+|---|---|
+| 0–6 hours | LOW |
+| >6–24 hours | MEDIUM |
+| >24 hours | HIGH |
 
-- `perkiraan_tiba` is the expected arrival time; `estimated_arrival` is the latest estimated arrival time.
-- If the latest ETA is later than the expected arrival, the shipment is considered delayed.
-- If there is no latest ETA, a shipment that is not yet delivered and is past its expected arrival is considered delayed.
-- The evaluation returns the timestamps, delay in hours, the reason, severity boundaries, the per-shipment threshold (`delay_threshold_hours`) and `threshold_exceeded`.
-- Default severity boundaries:
-  - `0–6 hours = LOW`
-  - `>6–24 hours = MEDIUM`
-  - `>24 hours = HIGH`
-- The boundaries are configurable through `CARGOTRACE_SEVERITY_LOW_MAX_HOURS` and `CARGOTRACE_SEVERITY_MEDIUM_MAX_HOURS` in `.env`.
-- The delay warning threshold uses `CARGOTRACE_DELAY_THRESHOLD_HOURS` and can be set per shipment.
+Severity boundaries come from `CARGOTRACE_SEVERITY_LOW_MAX_HOURS` and `CARGOTRACE_SEVERITY_MEDIUM_MAX_HOURS`. The warning threshold comes from `CARGOTRACE_DELAY_THRESHOLD_HOURS` (default 12) and can be set per shipment.
 
-### Exception workflow
-
-```text
-OPEN → INVESTIGATING → RESOLVED
-```
-
-Invalid exception transitions (skipping a step, repeating a status or moving backward) are rejected. When an exception is resolved, the resolution time and the responsible user are stored.
+**Exceptions** follow `OPEN → INVESTIGATING → RESOLVED`. Skipping, repeating and reopening are rejected. Resolving stores the time and the responsible user.
 
 ## REST API
 
-**Base URL (local):**
+Base URL (local): `http://127.0.0.1:8000/api`. All responses are JSON. Status codes: `200/201` success, `401` unauthenticated, `403` forbidden, `404` not found, `422` validation error.
 
-```text
-http://127.0.0.1:8000/api
+| Area | Endpoints |
+|---|---|
+| Auth | `POST /register`, `POST /login`, `POST /logout`, `GET /user` |
+| Shipments | `GET/POST /shipments`, `GET/PUT/PATCH/DELETE /shipments/{id}` |
+| Tracking | `GET/POST /shipments/{id}/tracking` |
+| Exceptions | `GET/POST /shipments/{id}/exceptions`, `PATCH /exceptions/{id}` |
+| Reference data | `GET/POST /carriers`, `GET/POST /locations` |
+
+See [`docs/API.md`](docs/API.md) and import `postman/CargoTrace.postman_collection.json` (it includes `401`, `403`, `404` and `422` examples).
+
+## Local setup
+
+Requirements: PHP 8.3+ with `pdo_mysql`, `curl`, `mbstring`, `dom`, `xml`, `xmlwriter`, `simplexml`, `xmlreader`, `ctype`, `fileinfo`, `tokenizer`, `openssl` (add `pdo_sqlite` to run tests), Composer 2, and MySQL 8+ or MariaDB.
+
+```bash
+git clone https://github.com/sntamgfrh/cargotrace.git
+cd cargotrace
+cp .env.example .env
+composer install
+php artisan key:generate
 ```
 
-### Authentication endpoints
+Edit `.env`: set `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`, and a unique `CARGOTRACE_DEMO_PASSWORD` of at least 12 characters. Create the database, then:
 
-| Method | Endpoint | Purpose |
-|---|---|---|
-| POST | `/register` | Register a user account. |
-| POST | `/login` | Log in and receive an access token. |
-| POST | `/logout` | Log out. |
-| GET | `/user` | Get the authenticated user. |
+```bash
+php artisan migrate --seed
+php artisan storage:link
+php artisan serve
+```
 
-### Shipment endpoints
+Open `http://127.0.0.1:8000`. If `CARGOTRACE_DEMO_PASSWORD` is empty, the seeder creates no demo accounts, so no default password exists in the code. Do not run `migrate:fresh` on data you still need.
 
-- `GET /shipments` — list shipments
-- `POST /shipments` — create a shipment
-- `GET /shipments/{id}` — show a shipment
-- `PUT /shipments/{id}` — update a shipment
-- `PATCH /shipments/{id}` — partially update a shipment
-- `DELETE /shipments/{id}` — delete (archive) a shipment
-- `GET /shipments/{id}/tracking` and `POST /shipments/{id}/tracking` — tracking events
-- `GET /shipments/{id}/exceptions` and `POST /shipments/{id}/exceptions` — exceptions
-
-### Supporting endpoints
-
-- `GET /carriers` and `POST /carriers` — carriers
-- `GET /locations` and `POST /locations` — locations
-- `PATCH /exceptions/{id}` — update an exception
-
-Full endpoint lists, request/response formats and error examples are in:
-
-- `docs/API.md` — REST API documentation
-- `postman/CargoTrace.postman_collection.json` — importable Postman collection
-
-The Postman collection also contains example error responses for `401`, `403`, `404` and `422`.
-
-### API authentication
-
-The API uses Bearer-token authentication. Tokens are stored hashed in the database. The current implementation supports one active API token per user: logging in again replaces the previous token.
-
-Laravel Sanctum is not installed in this project. Using Sanctum (multi-device tokens, abilities, expiry and revocation) is the recommended next step if multiple sessions or finer token permissions are needed.
-
-## Testing and continuous integration
-
-Run the automated tests with:
+## Testing
 
 ```bash
 php artisan test
 ```
 
-The test environment uses in-memory SQLite and a test-only demo password that is independent of your local `.env`.
+Tests use in-memory SQLite. They cover login (valid, invalid, no login), shipment CRUD with validation and authorization, tracking events and invalid status transitions, ETA/delay rules, the exception lifecycle, role access, and API responses `401/403/404/422`.
 
-The suite covers, among others: authentication (valid and invalid login, access without login), shipment CRUD with validation and authorization, tracking events and invalid status transitions, ETA/delay rules, exception lifecycle, role access and API quality (`401`, `403`, `404`, `422`).
+CI runs the same command on every push and pull request (`.github/workflows/ci.yml`). To save test evidence, run `sh scripts/run-tests-with-evidence.sh` and see [`docs/TEST_EVIDENCE.md`](docs/TEST_EVIDENCE.md). Never run tests against a production database.
 
-CI is defined in `.github/workflows/ci.yml`. It installs the required PHP extensions and runs `php artisan test` on every push and pull request.
-
-Useful extra checks:
+## Deployment
 
 ```bash
-php artisan route:list
-php artisan migrate:status
+cp .env.production.example .env     # fill in every secret, APP_DEBUG=false
+docker compose up -d --build
+docker compose exec app php artisan db:seed --force   # only when demo data is appropriate
 ```
 
-Never run the tests against a production database.
+Compose runs the Laravel/Apache container and MySQL, and migrations run at container start. Put the app behind HTTPS (for example Caddy or Nginx). `docker/entrypoint.sh` also supports single-container hosts that inject `$PORT`; use that only for demos. Compose is a baseline and does not replace backups, a firewall or monitoring.
 
-To generate and store test evidence (CI badge, saved test output and a mapping of tests to the brief), see `docs/TEST_EVIDENCE.md` and run:
+## Project documentation
 
-```bash
-sh scripts/run-tests-with-evidence.sh
-```
+| Document | Content |
+|---|---|
+| [`docs/ERD.md`](docs/ERD.md) | Full ERD and data dictionary |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Layers, services, integration boundaries |
+| [`docs/API.md`](docs/API.md) | Endpoint contract and error examples |
+| [`docs/EXTERNAL_SERVICES.md`](docs/EXTERNAL_SERVICES.md) | Providers and behaviour when they fail |
+| [`docs/INTERVIEW_GUIDE.md`](docs/INTERVIEW_GUIDE.md) | Where each business rule lives in the code |
+| [`docs/TEST_EVIDENCE.md`](docs/TEST_EVIDENCE.md) | Automated test proof |
+| [`docs/EVIDENCE_CHECKLIST.md`](docs/EVIDENCE_CHECKLIST.md) | Brief requirement → proof to collect |
+| [`docs/templates/`](docs/templates/) | Fill-in templates for the remaining evidence |
 
-Additional verification notes are in `docs/VERIFICATION.md`.
+## Attribution
 
-## Code ownership guide
+- **Leaflet.js** (BSD 2-Clause) and **OpenStreetMap contributors** (ODbL) for maps.
+- **Photon (Komoot)** for geocoding; **Open-Meteo** for weather and time zone (weather is context only, never proof of delay); **GDELT** for news; **RainViewer** for radar.
+- **Esri World Imagery, OpenTopoMap, OpenRailwayMap, OpenSeaMap** for extra map layers; attribution is shown on each layer.
+- **Chart.js** (MIT) for charts.
+- **Laravel and Composer packages**: see `composer.json` and `composer.lock`.
 
-`docs/INTERVIEW_GUIDE.md` shows where each business rule lives in the code and how to change:
+Further code, template and AI-assistance sources are recorded in [`docs/templates/04-attribution-and-ai-usage.md`](docs/templates/04-attribution-and-ai-usage.md). Provider terms can change; check them before any public or commercial use.
 
-- the delay threshold
-- the delay severity boundaries
-- exception types
-- shipment status transitions
+## Known limitations and future work
 
-## Architecture and data model
+**Limitations**
 
-![CargoTrace layered architecture](docs/architecture.svg)
+- Data is synthetic. No GPS devices, real carriers, ports, customs or payments are connected.
+- API tokens are custom and hashed, one active token per user. Laravel Sanctum is not installed.
+- Maps, weather, news and geocoding depend on third-party services that may be slow or unavailable.
+- ETA and delay use fixed rules, not AI or weather prediction.
+- Custom CSS and Blade are used instead of Tailwind + Vite.
+- Email is not configured; the default mailer writes to the log. In-app notifications work.
 
-General request flow:
+**Future work**
 
-```text
-Browser / Postman
-       ↓
-Routes and Middleware
-       ↓
-Policies and Validation
-       ↓
-Controllers / API Resources
-       ↓
-Service Layer
-       ↓
-Eloquent / MySQL
-```
+- Public deployment with HTTPS, monitoring and backups.
+- Laravel Sanctum for multi-device tokens, abilities and revocation.
+- Email notifications through queued jobs; richer audit filters; exportable reports.
+- Carrier webhooks or integrations when sandbox credentials exist.
 
-Business rules live in services such as `ShipmentService`, `TrackingService`, `EtaService` and `ExceptionService`. Data from external services is requested through the Laravel HTTP Client.
+Author
 
-Supporting documentation:
+This project was designed and built by one student as an individual submission.
 
-- `docs/ARCHITECTURE.md` — system layers, services and integration boundaries
-- `docs/ERD.md` — ERD, data dictionary and mapping of local table names to the concepts in the brief
-- `docs/API.md` — endpoint contract and API error examples
-- `docs/EXTERNAL_SERVICES.md` — external providers and behaviour when a service fails
-- `docs/KESESUAIAN_PPT.md` — compliance mapping against the assignment brief
+Name	Student ID	Responsibility
+<Sinta Magfirah>	<250180043>	Full stack: database design, backend services, API, UI, tests, deployment and documentation
 
-## Attribution and third-party services
+GitHub: @sntamgfrh
 
-- **Leaflet.js** — interactive maps library, BSD 2-Clause license.
-- **OpenStreetMap contributors** — road map data, available under the Open Database License (ODbL).
-- **Photon (Komoot)** — geocoding search used for location lookup in the API and on the map.
-- **Open-Meteo** — weather and time-zone information. Weather is supporting information only and is never used as proof of a delay.
-- **GDELT Project** — global news search and feed for logistics-related news.
-- **RainViewer** — weather radar map layer. Availability and terms follow the provider's policy.
-- **Chart.js** — dashboard and report charts, MIT license.
-- **Map layer providers** — Esri World Imagery, OpenTopoMap, OpenRailwayMap and OpenSeaMap supply the satellite, terrain, railway and sea-route layers. Attribution is shown on every map layer used, and usage must follow each provider's terms.
-- **Laravel and Composer packages** — see `composer.json` and `composer.lock` for the full list and their licenses.
+Academic and student portfolio project.
 
-All provider names, libraries and trademarks remain the property of their respective owners. External services can change their availability, response format, attribution or terms; review the latest terms before any public or commercial deployment.
 
-## Known limitations
-
-- The live deployment URL and demo account must be configured by the project team (see the *Live demo* section).
-- Demo shipment and tracking data is synthetic. The application is not connected to physical GPS devices, real carrier systems, ports, customs or payment services.
-- The API token system supports one active token per user. Laravel Sanctum and multi-device tokens are not included.
-- Weather, news, geocoding, maps and radar depend on third-party services and may be unavailable or rate-limited.
-- Weather is supporting information only. ETA and delay evaluation use predefined rules, not AI or weather-based prediction.
-- The interface uses custom CSS and Blade rather than a Tailwind + Vite build.
-- Email delivery is not configured by default. In-app notifications are available; the default mailer writes messages to the log.
-- Running the tests locally requires the PHP extensions listed under *System requirements*. CI can be used for a clean PHP environment.
-
-## Future work
-
-- Deploy to a VPS or cloud service with HTTPS, server monitoring, automated database backups and a documented public demo account.
-- Keep a real, meaningful contribution history from every team member in the GitHub repository.
-- Adopt Laravel Sanctum for multi-device tokens, token abilities, expiry and revocation.
-- Add webhooks or direct integrations with carriers when credentials and sandbox APIs are available.
-- Add email notifications through queued jobs, richer audit-log filters and exportable operational reports.
-- Move the Blade styling to a frontend build pipeline such as Tailwind/Vite if the team standardises on it.
-- Add map route optimisation and more granular permission policies.
-
-## License and ownership
-
-CargoTrace is an academic and student portfolio project.
