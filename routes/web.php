@@ -261,6 +261,13 @@ Route::middleware(['auth', 'role:administrator,operator_logistik'])->group(funct
         \App\Http\Controllers\ShipmentOperationsController::class,
         'updateException'
     ])->name('exceptions.update');
+
+    // Armada: admin dan operator boleh melihat daftar dan menugaskan armada
+    Route::get('/armada', [ArmadaController::class, 'index'])
+        ->name('armada.index');
+
+    Route::post('/armada/penugasan', [ArmadaController::class, 'storePenugasan'])
+        ->name('armada.penugasan.store');
 });
 
 
@@ -269,11 +276,9 @@ Route::middleware(['auth', 'role:administrator,operator_logistik'])->group(funct
 // ==========================================
 Route::middleware(['auth', 'role:administrator'])->group(function () {
 
+    // Tambah, ubah, dan hapus armada hanya untuk administrator
     Route::resource('armada', ArmadaController::class)
-        ->except(['show']);
-
-    Route::post('/armada/penugasan', [ArmadaController::class, 'storePenugasan'])
-        ->name('armada.penugasan.store');
+        ->except(['show', 'index']);
 
     Route::resource('users', UserController::class)
         ->except(['show']);

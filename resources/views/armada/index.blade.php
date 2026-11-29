@@ -543,6 +543,10 @@
             color: #ffffff;
         }
 
+        .filter-form select option:disabled {
+            color: #6f819b;
+        }
+
         .btn-filter {
             background: #253d5b;
             color: #d9e9ff;
@@ -1321,12 +1325,22 @@
 
         @php
             $statusSelesai = ['selesai', 'completed', 'terkirim', 'diterima', 'dibatalkan', 'cancelled'];
-            $armadaDipakai = \App\Models\TahapanTransportasi::whereNotIn('status', $statusSelesai)->pluck('armada_id');
-            $armadaTersedia = \App\Models\Armada::where('status', 'aktif')
-                ->whereNotIn('id', $armadaDipakai)
-                ->orderBy('kode_armada')
-                ->get();
-            $pengirimanList = \App\Models\Pengiriman::orderByDesc('id')->limit(100)->get(['id', 'nomor_resi']);
+
+            // ID armada yang masih punya tahapan aktif
+            $armadaDipakai = \App\Models\TahapanTransportasi::whereNotIn('status', $statusSelesai)
+                ->pluck('armada_id')
+                ->all();
+
+            // Semua armada terdaftar (tanpa filter)
+            $semuaArmada = \App\Models\Armada::orderBy('kode_armada')->get();
+
+            $jumlahTersedia = $semuaArmada
+                ->filter(fn ($a) => $a->status === 'aktif' && ! in_array($a->id, $armadaDipakai))
+                ->count();
+
+            $pengirimanList = \App\Models\Pengiriman::orderByDesc('id')
+                ->limit(100)
+                ->get(['id', 'nomor_resi']);
         @endphp
 
         <section class="panel" style="margin-top:25px;">
@@ -1340,7 +1354,7 @@
                     </p>
                 </div>
                 <div class="table-count">
-                    {{ $armadaTersedia->count() }} ARMADA TERSEDIA
+                    {{ $jumlahTersedia }} DARI {{ $semuaArmada->count() }} ARMADA TERSEDIA
                 </div>
             </div>
 
@@ -1361,9 +1375,18 @@
 
                 <select name="armada_id" required>
                     <option value="">Pilih armada</option>
-                    @foreach ($armadaTersedia as $a)
-                        <option value="{{ $a->id }}">
+                    @foreach ($semuaArmada as $a)
+                        @php
+                            $dipakai = in_array($a->id, $armadaDipakai);
+                            $aktif = $a->status === 'aktif';
+                        @endphp
+                        <option value="{{ $a->id }}" @disabled($dipakai || ! $aktif)>
                             {{ $a->kode_armada }} - {{ $a->nama_armada }}
+                            @if (! $aktif)
+                                (nonaktif)
+                            @elseif ($dipakai)
+                                (sedang digunakan)
+                            @endif
                         </option>
                     @endforeach
                 </select>
