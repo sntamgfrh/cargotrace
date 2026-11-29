@@ -1317,6 +1317,64 @@
 
         </section>
 
+        <!-- FORM PENUGASAN ARMADA -->
+
+        @php
+            $statusSelesai = ['selesai', 'completed', 'terkirim', 'diterima', 'dibatalkan', 'cancelled'];
+            $armadaDipakai = \App\Models\TahapanTransportasi::whereNotIn('status', $statusSelesai)->pluck('armada_id');
+            $armadaTersedia = \App\Models\Armada::where('status', 'aktif')
+                ->whereNotIn('id', $armadaDipakai)
+                ->orderBy('kode_armada')
+                ->get();
+            $pengirimanList = \App\Models\Pengiriman::orderByDesc('id')->limit(100)->get(['id', 'nomor_resi']);
+        @endphp
+
+        <section class="panel" style="margin-top:25px;">
+
+            <div class="panel-header">
+                <div class="panel-title">
+                    <h2>Tugaskan Armada ke Pengiriman</h2>
+                    <p>
+                        Pilih pengiriman dan armada. Lokasi asal dan tujuan
+                        diambil otomatis dari data pengiriman.
+                    </p>
+                </div>
+                <div class="table-count">
+                    {{ $armadaTersedia->count() }} ARMADA TERSEDIA
+                </div>
+            </div>
+
+            <form action="{{ route('armada.penugasan.store') }}"
+                  method="POST"
+                  class="filter-form"
+                  style="border-bottom:none;">
+                @csrf
+
+                <select name="pengiriman_id" required>
+                    <option value="">Pilih pengiriman</option>
+                    @foreach ($pengirimanList as $p)
+                        <option value="{{ $p->id }}">
+                            #{{ $p->id }} - {{ $p->nomor_resi }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <select name="armada_id" required>
+                    <option value="">Pilih armada</option>
+                    @foreach ($armadaTersedia as $a)
+                        <option value="{{ $a->id }}">
+                            {{ $a->kode_armada }} - {{ $a->nama_armada }}
+                        </option>
+                    @endforeach
+                </select>
+
+                <button type="submit" class="btn-filter">
+                    Tugaskan
+                </button>
+            </form>
+
+        </section>
+
     </main>
 
 </div>
