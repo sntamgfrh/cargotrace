@@ -23,7 +23,7 @@ Built for the **Web Programming 2 — Final Project (UAS)**.
 13. [Project documentation](#project-documentation)
 14. [Attribution](#attribution)
 15. [Known limitations and future work](#known-limitations-and-future-work)
-16. [Team](#team)
+16. [Author]
 
 ## Live demo
 
@@ -123,79 +123,7 @@ More detail: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/architect
 
 ![CargoTrace simple ERD](docs/img/erd.png)
 
-The same diagram as text (renders on GitHub):
 
-```mermaid
-erDiagram
-    USERS ||--o{ SHIPMENTS : "owns (customer)"
-    CARRIERS ||--o{ SHIPMENTS : handles
-    LOCATIONS ||--o{ SHIPMENTS : "origin / destination"
-    SHIPMENTS ||--o{ SHIPMENT_ITEMS : contains
-    SHIPMENTS ||--o{ TRACKING_EVENTS : records
-    SHIPMENTS ||--o{ SHIPMENT_EXCEPTIONS : has
-    USERS ||--o{ TRACKING_EVENTS : creates
-    USERS ||--o{ SHIPMENT_EXCEPTIONS : "reports / resolves"
-    USERS ||--o{ AUDIT_LOGS : performs
-    USERS ||--o{ NOTIFICATIONS : receives
-
-    USERS {
-        bigint id PK
-        string name
-        string email UK
-        string peran
-    }
-    CARRIERS {
-        bigint id PK
-        string kode_perusahaan UK
-        string nama_perusahaan
-    }
-    LOCATIONS {
-        bigint id PK
-        string nama_lokasi
-        decimal latitude
-        decimal longitude
-    }
-    SHIPMENTS {
-        bigint id PK
-        string nomor_resi UK
-        bigint customer_id FK
-        bigint perusahaan_pengiriman_id FK
-        bigint lokasi_asal_id FK
-        bigint lokasi_tujuan_id FK
-        string status
-        datetime estimated_arrival
-    }
-    SHIPMENT_ITEMS {
-        bigint id PK
-        bigint shipment_id FK
-        string nama_barang
-    }
-    TRACKING_EVENTS {
-        bigint id PK
-        bigint pengiriman_id FK
-        bigint user_id FK
-        string status
-        datetime waktu_kejadian
-    }
-    SHIPMENT_EXCEPTIONS {
-        bigint id PK
-        bigint shipment_id FK
-        string jenis
-        string severity
-        string status
-    }
-    NOTIFICATIONS {
-        uuid id PK
-        string notifiable_type
-        bigint notifiable_id
-    }
-    AUDIT_LOGS {
-        bigint id PK
-        bigint user_id FK
-        string aksi
-        string entity_type
-    }
-```
 
 ### Relationships and cardinality
 
@@ -350,7 +278,7 @@ Author
 This project was designed and built by one student as an individual submission.
 
 Name	Student ID	Responsibility
-<Sinta Magfirah>	<250180043>	Full stack: database design, backend services, API, UI, tests, deployment and documentation
+Sinta Magfirah	<250180043>	Full stack: database design, backend services, API, UI, tests, deployment and documentation
 
 GitHub: @sntamgfrh
 
