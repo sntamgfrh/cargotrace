@@ -232,6 +232,30 @@ docker compose exec app php artisan db:seed --force   # only when demo data is a
 
 Compose runs the Laravel/Apache container and MySQL, and migrations run at container start. Put the app behind HTTPS (for example Caddy or Nginx). `docker/entrypoint.sh` also supports single-container hosts that inject `$PORT`; use that only for demos. Compose is a baseline and does not replace backups, a firewall or monitoring.
 
+## Screenshots
+
+Selected screens from the live application and the automated checks. The complete set of screenshots is included in the submitted technical documentation report.
+
+| Login | Administrator dashboard |
+|---|---|
+| ![Administrator login](docs/evidence/screenshots/01-login.png) | ![Administrator dashboard](docs/evidence/screenshots/02-dashboard.png) |
+
+| Shipment list with search and filters | Create shipment |
+|---|---|
+| ![Shipment list](docs/evidence/screenshots/03-shipment-list.png) | ![Create shipment](docs/evidence/screenshots/04-create-shipment.png) |
+
+| Tracking timeline | Map and routes |
+|---|---|
+| ![Tracking timeline](docs/evidence/screenshots/05-timeline.png) | ![Map](docs/evidence/screenshots/06-map.png) |
+
+| Audit log | Automated tests (local) |
+|---|---|
+| ![Audit log](docs/evidence/screenshots/11-audit-log.png) | ![Tests](docs/evidence/screenshots/14-tests.png) |
+
+| Continuous integration (GitHub Actions) |
+|---|
+| ![CI](docs/evidence/screenshots/15-ci.png) |
+
 ## Project documentation
 
 | Document | Content |
@@ -244,6 +268,8 @@ Compose runs the Laravel/Apache container and MySQL, and migrations run at conta
 | [`docs/TEST_EVIDENCE.md`](docs/TEST_EVIDENCE.md) | Automated test proof |
 | [`docs/EVIDENCE_CHECKLIST.md`](docs/EVIDENCE_CHECKLIST.md) | Brief requirement → proof to collect |
 | [`docs/templates/`](docs/templates/) | Fill-in templates for the remaining evidence |
+
+| Technical documentation report (Word/PDF) | Full written report with all application screenshots, submitted separately |
 
 ## Attribution
 
