@@ -16,7 +16,10 @@ class BeritaController extends Controller
     public function feed(Request $request, NewsService $news)
     {
         try {
-            return response()->json($news->fetch((string) $request->query('lang', 'all')));
+            return response()->json($news->fetch(
+                (string) $request->query('lang', 'all'),
+                (string) $request->query('q', '')
+            ));
         } catch (\Throwable $exception) {
             Log::warning('Gagal mengambil berita global CargoTrace', ['error' => $exception->getMessage()]);
 

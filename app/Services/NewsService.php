@@ -17,7 +17,9 @@ class NewsService
         'fr' => ['nama' => 'Français'],
     ];
 
-    public function fetch(string $kodeBahasa = 'all'): array
+    private const TOPIK_LOGISTIK = '(logistics OR shipping OR freight OR cargo OR "supply chain" OR port OR container)';
+
+    public function fetch(string $kodeBahasa = 'all', string $kataKunci = ''): array
     {
         if ($kodeBahasa !== 'all' && !array_key_exists($kodeBahasa, self::BAHASA)) {
             $kodeBahasa = 'all';
@@ -27,12 +29,21 @@ class NewsService
             ? 'Semua bahasa / seluruh dunia'
             : self::BAHASA[$kodeBahasa]['nama'];
 
+        // Bersihkan kata kunci pencarian: tanpa tanda kutip/kurung, spasi dirapikan, maks. 80 karakter.
+        $kataKunci = trim((string) preg_replace('/["\'()\\\\]+/u', ' ', $kataKunci));
+        $kataKunci = trim((string) preg_replace('/\s+/u', ' ', $kataKunci));
+        $kataKunci = mb_substr($kataKunci, 0, 80);
+
         $cache = Cache::store('file');
-        $key = 'cargotrace_gnews_feed_v1_' . $kodeBahasa;
+
+        // Hasil pencarian punya cache sendiri agar kuota GNews hemat dan tidak tertukar dengan feed biasa.
+        $key = $kataKunci === ''
+            ? 'cargotrace_gnews_feed_v1_' . $kodeBahasa
+            : 'cargotrace_gnews_search_v1_' . $kodeBahasa . '_' . md5(mb_strtolower($kataKunci));
 
         $cached = $cache->get($key);
         if (is_array($cached) && count($cached) > 0) {
-            return $this->formatResponse($kodeBahasa, $namaBahasa, $cached);
+            return $this->formatResponse($kodeBahasa, $namaBahasa, $cached, $kataKunci);
         }
 
         $stale = $cache->get($key . '_stale');
@@ -45,18 +56,20 @@ class NewsService
         );
 
         if (!$allowed) {
-            return $this->formatResponse($kodeBahasa, $namaBahasa, is_array($stale) ? $stale : []);
+            return $this->formatResponse($kodeBahasa, $namaBahasa, is_array($stale) ? $stale : [], $kataKunci);
         }
 
         $apiKey = (string) config('services.gnews.key', '');
         if ($apiKey === '') {
             Log::warning('GNews API Key belum diatur. Tambahkan GNEWS_API_KEY ke file .env.');
-            return $this->formatResponse($kodeBahasa, $namaBahasa, is_array($stale) ? $stale : []);
+            return $this->formatResponse($kodeBahasa, $namaBahasa, is_array($stale) ? $stale : [], $kataKunci);
         }
 
         try {
             $params = [
-                'q' => '(logistics OR shipping OR freight OR cargo OR "supply chain" OR port OR container)',
+                'q' => $kataKunci === ''
+                    ? self::TOPIK_LOGISTIK
+                    : self::TOPIK_LOGISTIK . ' AND "' . $kataKunci . '"',
                 'max' => 10,
                 'sortby' => 'publishedAt',
                 'nullable' => 'description,image',
@@ -79,13 +92,13 @@ class NewsService
                     'body' => mb_substr($response->body(), 0, 300),
                 ]);
 
-                return $this->useStale($kodeBahasa, $namaBahasa, $stale, $cache, $key);
+                return $this->useStale($kodeBahasa, $namaBahasa, $stale, $cache, $key, $kataKunci);
             }
 
             $payload = $response->json();
             if (!is_array($payload) || !isset($payload['articles']) || !is_array($payload['articles'])) {
                 Log::warning('Respons GNews tidak berisi daftar artikel yang valid.');
-                return $this->useStale($kodeBahasa, $namaBahasa, $stale, $cache, $key);
+                return $this->useStale($kodeBahasa, $namaBahasa, $stale, $cache, $key, $kataKunci);
             }
 
             $articles = [];
@@ -128,35 +141,37 @@ class NewsService
                 $cache->put($key, $articles, now()->addMinutes(15));
                 $cache->put($key . '_stale', $articles, now()->addDays(2));
 
-                return $this->formatResponse($kodeBahasa, $namaBahasa, $articles);
+                return $this->formatResponse($kodeBahasa, $namaBahasa, $articles, $kataKunci);
             }
 
             Log::notice('GNews berhasil merespons tetapi tidak menemukan artikel logistik.', [
                 'language' => $kodeBahasa,
+                'keyword' => $kataKunci,
                 'total_articles' => $payload['totalArticles'] ?? 0,
             ]);
         } catch (\Throwable $error) {
             Log::warning('Permintaan GNews gagal.', ['error' => $error->getMessage()]);
         }
 
-        return $this->useStale($kodeBahasa, $namaBahasa, $stale, $cache, $key);
+        return $this->useStale($kodeBahasa, $namaBahasa, $stale, $cache, $key, $kataKunci);
     }
 
-    private function useStale(string $kodeBahasa, string $namaBahasa, mixed $stale, $cache, string $key): array
+    private function useStale(string $kodeBahasa, string $namaBahasa, mixed $stale, $cache, string $key, string $kataKunci = ''): array
     {
         if (is_array($stale) && count($stale) > 0) {
             $cache->put($key, $stale, now()->addMinutes(5));
-            return $this->formatResponse($kodeBahasa, $namaBahasa, $stale);
+            return $this->formatResponse($kodeBahasa, $namaBahasa, $stale, $kataKunci);
         }
 
-        return $this->formatResponse($kodeBahasa, $namaBahasa, []);
+        return $this->formatResponse($kodeBahasa, $namaBahasa, [], $kataKunci);
     }
 
-    private function formatResponse(string $kodeBahasa, string $namaBahasa, array $berita): array
+    private function formatResponse(string $kodeBahasa, string $namaBahasa, array $berita, string $kataKunci = ''): array
     {
         return [
             'bahasa' => $kodeBahasa,
             'nama_bahasa' => $namaBahasa,
+            'kata_kunci' => $kataKunci,
             'cakupan' => 'Berita logistik global · GNews API',
             'berita' => $berita,
         ];
