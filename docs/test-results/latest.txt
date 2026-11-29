@@ -1,74 +1,69 @@
-﻿    public function test_operator_has_own_pages_and_cannot_enter_administrator_pages(): void
-    {
-        $this->login('operator@cargotrace.test');
-        $p = Pengiriman::first();
-        foreach (['/operator/dashboard', '/operator/pengiriman', '/operator/pengiriman/tambah', '/operator/pengiriman/'.$p->id,
-            '/operator/pelacakan?resi='.$p->nomor_resi, '/operator/kendala', '/operator/peta'] as $url) {
-            $response = $this->get($url)->assertOk()->assertSee('Manajemen Kendala');
-            // Kamus terjemahan di <script> memuat semua label menu, jadi hanya HTML yang terlihat yang diperiksa.
-            $this->assertStringNotContainsString('Manajemen Pengguna', preg_replace('#<script\b.*?</script>#s', '', $response->getContent()));
-        }
-        // Operator boleh melihat daftar armada (menugaskan armada ke pengiriman).
-        $this->get('/armada')->assertOk();
-        foreach (['/dashboard', '/pengiriman', '/pengiriman/tambah', '/pengiriman/'.$p->id, '/gudang', '/users', '/admin/laporan', '/rute-pengiriman', '/pelacakan', '/customer/dashboard'] as $url) {
-            $this->get($url)->assertForbidden();
-        }
-    }
-   WARN  Class RoleAccessTest cannot be found in C:\laragon\www\CargoTrace\CargoTrace\tests\Feature\RoleAccessTest.php
-
+﻿
    PASS  Tests\Unit\EtaServiceTest
-  Γ£ô eta later than expected is marked delayed and explained                                   0.38s  
-  Γ£ô eta before expected is not delayed                                                        0.03s  
-  Γ£ô severity boundaries at six and twenty four hours                                          0.03s  
-  Γ£ô severity boundaries can be changed for group scenario                                     0.03s  
+  ✓ eta later than expected is marked delayed and explained                                                   0.43s  
+  ✓ eta before expected is not delayed                                                                        0.03s  
+  ✓ severity boundaries at six and twenty four hours                                                          0.04s  
+  ✓ severity boundaries can be changed for group scenario                                                     0.03s  
 
    PASS  Tests\Unit\ExampleTest
-  Γ£ô that true is true                                                                         0.02s  
+  ✓ that true is true                                                                                         0.02s  
 
    PASS  Tests\Feature\AdminNotificationTest
-  Γ£ô operator activity can create an administrator notification                                0.71s  
-  Γ£ô administrator can mark all own notifications as read                                      0.24s  
-  Γ£ô shipment activity is broadcast to admin operator and owning customer                      0.12s  
-  Γ£ô customer can mark own notifications as read                                               0.11s  
+  ✓ operator activity can create an administrator notification                                                0.57s  
+  ✓ administrator can mark all own notifications as read                                                      0.17s  
+  ✓ shipment activity is broadcast to admin operator and owning customer                                      0.08s  
+  ✓ customer can mark own notifications as read                                                               0.08s  
 
    PASS  Tests\Feature\ApiTokenAccessTest
-  Γ£ô valid bearer token can read current user                                                  0.10s  
-  Γ£ô missing bearer token is rejected                                                          0.04s  
-  Γ£ô invalid bearer token is rejected                                                          0.04s  
+  ✓ valid bearer token can read current user                                                                  0.07s  
+  ✓ missing bearer token is rejected                                                                          0.03s  
+  ✓ invalid bearer token is rejected                                                                          0.03s  
 
    PASS  Tests\Feature\DemoTransportModesTest
-  Γ£ô demo data covers land sea and air shipments with assigned fleet                           0.20s  
+  ✓ demo data covers land sea and air shipments with assigned fleet                                           0.15s  
 
    PASS  Tests\Feature\ExampleTest
-  Γ£ô the application returns a successful response                                             0.04s  
+  ✓ the application returns a successful response                                                             0.04s  
 
    PASS  Tests\Feature\ExceptionLifecycleTest
-  Γ£ô exception must follow open investigating resolved cycle                                   0.19s  
-  Γ£ô exception cannot skip investigation or reopen after resolution                            0.14s  
+  ✓ exception must follow open investigating resolved cycle                                                   0.10s  
+  ✓ exception cannot skip investigation or reopen after resolution                                            0.08s  
 
    PASS  Tests\Feature\ExceptionTimelineTest
-  Γ£ô exception changes are stored as exception events and history is kept                      0.15s  
-  Γ£ô exception events do not block a later status event                                        0.15s  
+  ✓ exception changes are stored as exception events and history is kept                                      0.08s  
+  ✓ exception events do not block a later status event                                                        0.12s  
+
+   PASS  Tests\Feature\RoleAccessTest
+  ✓ guest is redirected to login                                                                              0.07s  
+  ✓ three login pages exist                                                                                   0.06s  
+  ✓ login redirects each role to own dashboard                                                                0.13s  
+  ✓ invalid web password is rejected                                                                          0.28s  
+  ✓ administrator pages all render                                                                            0.31s  
+  ✓ operator has own pages and cannot enter administrator pages                                               1.19s  
+  ✓ administrator can manage carriers through web and operator cannot                                         0.17s  
+  ✓ operator can add tracking and handle exception                                                            0.13s  
+  ✓ customer pages render and only show own data                                                              0.24s  
+  ✓ customer cannot escalate role via profile                                                                 0.09s  
 
    PASS  Tests\Feature\ShipmentApiQualityTest
-  Γ£ô admin can create update archive shipment and audit is written                             0.16s  
-  Γ£ô invalid shipment payload returns 422                                                      0.09s  
-  Γ£ô customer cannot create shipment and cannot read someone elses shipment                    0.09s  
-  Γ£ô admin can create carrier and location                                                     0.11s  
-  Γ£ô api exception status uses the required lifecycle                                          0.12s  
-  Γ£ô operator can add shipment item and item change is audited                                 0.10s  
+  ✓ admin can create update archive shipment and audit is written                                             0.14s  
+  ✓ invalid shipment payload returns 422                                                                      0.10s  
+  ✓ customer cannot create shipment and cannot read someone elses shipment                                    0.10s  
+  ✓ admin can create carrier and location                                                                     0.11s  
+  ✓ api exception status uses the required lifecycle                                                          0.12s  
+  ✓ operator can add shipment item and item change is audited                                                 0.11s  
 
    PASS  Tests\Feature\ShipmentLifecycleRulesTest
-  Γ£ô created to delivered is rejected                                                          0.11s  
-  Γ£ô delivered to created is rejected                                                          0.09s  
-  Γ£ô same status tracking event is rejected                                                    0.10s  
+  ✓ created to delivered is rejected                                                                          0.11s  
+  ✓ delivered to created is rejected                                                                          0.09s  
+  ✓ same status tracking event is rejected                                                                    0.10s  
 
    PASS  Tests\Feature\UasFlowTest
-  Γ£ô status and exception labels are indonesian                                                0.03s  
-  Γ£ô all demo shipments use sinta magfirah as sender                                           0.08s  
-  Γ£ô operator can update shipment eta and customer cannot                                      0.15s  
-  Γ£ô tracking event cannot be older than latest event                                          0.10s  
+  ✓ status and exception labels are indonesian                                                                0.04s  
+  ✓ all demo shipments use sinta magfirah as sender                                                           0.09s  
+  ✓ operator can update shipment eta and customer cannot                                                      0.10s  
+  ✓ tracking event cannot be older than latest event                                                          0.08s  
 
-  Tests:    31 passed (109 assertions)
-  Duration: 5.30s
+  Tests:    41 passed (266 assertions)
+  Duration: 7.26s
 
