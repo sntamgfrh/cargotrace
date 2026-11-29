@@ -10,14 +10,16 @@
 .global-news-card>img{display:block;width:100%;height:190px;object-fit:cover;background:#10233e}.global-news-credit{display:block;padding:5px 12px;background:rgba(7,17,31,.72);color:#aebed2;font-size:8px;line-height:1.4}
 .global-news-card .nb{padding:14px 15px}.global-news-card .nb{display:flex;flex-direction:column;flex:1}.global-news-card .nb h3{font-size:12px;line-height:1.6}.global-news-meta{margin-top:auto;padding-top:13px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}.global-news-meta small{font-size:9px;color:var(--muted)}.global-news-source{padding:4px 7px;background:var(--chip);color:var(--chipt);border-radius:6px;font-size:8px;font-weight:700}
 .global-news-empty{grid-column:1/-1;padding:35px;text-align:center;border:1px dashed var(--border);border-radius:14px;color:var(--muted);font-size:11px}
-@media(max-width:650px){.global-news-head{align-items:flex-start}.global-news-head .search{width:100%}.global-news-head select{width:100%}}
+.global-news-searchbox{min-width:220px;padding:9px 12px;border-radius:8px;border:1px solid var(--border);background:rgba(255,255,255,.04);color:inherit;font-size:11px;outline:none}
+.global-news-searchbox::placeholder{color:var(--muted)}
+@media(max-width:650px){.global-news-head{align-items:flex-start}.global-news-head .search{width:100%}.global-news-head select{width:100%}.global-news-searchbox{width:100%;min-width:0}}
 </style>
 <header class="global-news-head">
     <div><div class="global-news-kicker">WORLDWIDE LOGISTICS INTELLIGENCE</div><h1>Berita Logistik Global</h1><p class="subtitle">Berita rantai pasok, pengiriman, kargo, pelabuhan, dan transportasi dari berbagai negara.</p></div>
-    <form class="search" onsubmit="return false"><label for="newsLanguage" class="hint" style="align-self:center">Bahasa artikel:</label><select id="newsLanguage" aria-label="Pilih bahasa sumber berita"><option value="all">Semua bahasa · Seluruh dunia</option><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="zh">中文</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option></select><button type="button" class="btn secondary" id="refreshNews">↻ Perbarui</button></form>
+    <form class="search" onsubmit="return false"><input type="search" id="newsQuery" class="global-news-searchbox" placeholder="Cari berita logistik…" aria-label="Cari berita" maxlength="80" autocomplete="off"><button type="button" class="btn secondary" id="searchNews">Cari</button><label for="newsLanguage" class="hint" style="align-self:center">Bahasa artikel:</label><select id="newsLanguage" aria-label="Pilih bahasa sumber berita"><option value="all">Semua bahasa · Seluruh dunia</option><option value="id">Bahasa Indonesia</option><option value="en">English</option><option value="zh">中文</option><option value="es">Español</option><option value="ar">العربية</option><option value="fr">Français</option></select><button type="button" class="btn secondary" id="refreshNews">↻ Perbarui</button></form>
     <p class="hint" style="width:100%;text-align:right">Filter ini memilih bahasa sumber artikel. Bahasa antarmuka diatur melalui pilihan Bahasa di sidebar.</p>
 </header>
-<section class="global-news-banner"><strong>🌍 Liputan lintas negara dan bahasa</strong><p>Feed utama menggunakan <a href="https://www.gdeltproject.org/" target="_blank" rel="noopener noreferrer">GDELT Project</a> untuk mencari artikel dari media yang dipantau di berbagai negara dan bahasa. Data artikel berasal dari penerbit asli; CargoTrace hanya menampilkan judul, sumber, waktu, dan tautannya.</p></section>
+<section class="global-news-banner"><strong>🌍 Liputan lintas negara dan bahasa</strong><p>Feed utama menggunakan <a href="https://gnews.io/" target="_blank" rel="noopener noreferrer">GNews API</a> untuk mencari artikel dari media yang dipantau di berbagai negara dan bahasa. Data artikel berasal dari penerbit asli; CargoTrace hanya menampilkan judul, sumber, waktu, dan tautannya.</p></section>
 <div id="newsStatus" class="hint" style="margin-bottom:14px" data-feed-url="{{ route('dashboard.berita') }}">Menyiapkan berita global…</div>
 <div id="newsList" class="news-grid"></div>
 <script>
@@ -27,6 +29,8 @@
         const status = document.getElementById('newsStatus');
         const list = document.getElementById('newsList');
         const refresh = document.getElementById('refreshNews');
+        const searchBtn = document.getElementById('searchNews');
+        const queryInput = document.getElementById('newsQuery');
 
         if (!select || !status || !list || !refresh) return;
 
@@ -39,6 +43,10 @@
             return Number.isNaN(date.getTime())
                 ? String(value)
                 : date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+        }
+
+        function currentQuery() {
+            return queryInput ? queryInput.value.trim() : '';
         }
 
         try {
@@ -54,18 +62,26 @@
                 controller.abort();
             }, 12000);
 
-            status.textContent = 'Menghubungi API berita global…';
+            const keyword = currentQuery();
+
+            status.textContent = keyword
+                ? 'Mencari berita “' + keyword + '”…'
+                : 'Menghubungi API berita global…';
             list.innerHTML = '<div class="global-news-empty">Mengambil berita dari API sumber berita…</div>';
             refresh.disabled = true;
+            if (searchBtn) searchBtn.disabled = true;
 
             try {
-                const response = await fetch(endpoint + '?lang=' + encodeURIComponent(select.value), {
-                    method: 'GET',
-                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
-                    credentials: 'same-origin',
-                    cache: 'no-store',
-                    signal: controller.signal
-                });
+                const response = await fetch(
+                    endpoint + '?lang=' + encodeURIComponent(select.value) + '&q=' + encodeURIComponent(keyword),
+                    {
+                        method: 'GET',
+                        headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                        credentials: 'same-origin',
+                        cache: 'no-store',
+                        signal: controller.signal
+                    }
+                );
 
                 const data = await response.json().catch(function () { return {}; });
                 if (!response.ok) {
@@ -73,10 +89,19 @@
                 }
 
                 const articles = Array.isArray(data.berita) ? data.berita : [];
-                status.textContent = 'Menampilkan ' + articles.length + ' artikel · ' + (data.cakupan || data.nama_bahasa || 'Global');
+                const shownKeyword = data.kata_kunci || keyword;
+                status.textContent = 'Menampilkan ' + articles.length + ' artikel'
+                    + (shownKeyword ? ' untuk “' + shownKeyword + '”' : '')
+                    + ' · ' + (data.cakupan || data.nama_bahasa || 'Global');
 
                 if (!articles.length) {
-                    list.innerHTML = '<div class="global-news-empty">API belum mengirim artikel. Coba Perbarui beberapa saat lagi.</div>';
+                    list.innerHTML = '';
+                    const empty = document.createElement('div');
+                    empty.className = 'global-news-empty';
+                    empty.textContent = shownKeyword
+                        ? 'Tidak ada artikel untuk “' + shownKeyword + '”. Coba kata kunci lain atau ubah bahasa artikel.'
+                        : 'API belum mengirim artikel. Coba Perbarui beberapa saat lagi.';
+                    list.appendChild(empty);
                     return;
                 }
 
@@ -148,6 +173,7 @@
                 window.clearTimeout(timeoutId);
                 if (activeController === controller) activeController = null;
                 refresh.disabled = false;
+                if (searchBtn) searchBtn.disabled = false;
             }
         }
 
@@ -156,6 +182,15 @@
             loadNews();
         });
         refresh.addEventListener('click', loadNews);
+        if (searchBtn) searchBtn.addEventListener('click', loadNews);
+        if (queryInput) {
+            queryInput.addEventListener('keydown', function (event) {
+                if (event.key === 'Enter') {
+                    event.preventDefault();
+                    loadNews();
+                }
+            });
+        }
         loadNews();
     }
 
