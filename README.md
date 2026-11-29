@@ -23,7 +23,7 @@ Built for the **Web Programming 2 — Final Project (UAS)**.
 13. [Project documentation](#project-documentation)
 14. [Attribution](#attribution)
 15. [Known limitations and future work](#known-limitations-and-future-work)
-16. [Author]
+16. 16. [Author](#author)
 
 ## Live demo
 
@@ -35,7 +35,7 @@ Built for the **Web Programming 2 — Final Project (UAS)**.
 | Customer | `customer@cargotrace.test` (login at `/customer/login`) |
 | Demo password | `CargoTraceDemo!2026` (public demo instance only) |
 
-> Replace the placeholders after deployment. Never publish a password for an instance that holds real data. All shipment data in the demo is synthetic.
+> All accounts and shipment data in the demo are synthetic.
 
 ## Problem and solution
 
