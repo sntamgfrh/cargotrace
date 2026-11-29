@@ -24,7 +24,7 @@ Status: `[ ]` not done · `[~]` partly · `[x]` done
 | B2 | Cardinality and design decisions explained | README → Database design | README | [x] |
 | B3 | Architecture diagram | Mermaid + SVG | README, `docs/architecture.svg` | [x] |
 | B4 | Postman collection / API docs | Collection JSON + `docs/API.md` | `postman/`, `docs/` | [x] |
-| B5 | Automated tests + test evidence | Green run screenshot + `latest.txt` | `docs/test-results/` | [ ] |
+| B5 | Automated tests + test evidence | Green run screenshot + `latest.txt` | `docs/test-results/` | [x] |
 | B6 | Known limitations and future work | README section | README | [x] |
 | B7 | Attribution for libraries, templates, external code | Filled attribution file | `docs/templates/04-...` | [ ] |
 
@@ -54,7 +54,7 @@ Fill `docs/templates/06-security-and-quality-checklist.md`, then tick:
 | D3 | Authorization checked on the server (policy/middleware) | [ ] |
 | D4 | Validation, CSRF, XSS, SQL-injection and mass-assignment protection | [ ] |
 | D5 | `php artisan migrate --seed` works on a clean database | [ ] |
-| D6 | `php artisan test` passes locally and in CI | [ ] |
+| D6 | `php artisan test` passes locally and in CI | [x]|
 | D7 | Another developer can set up the project from the README | [ ] |
 
 ## E. Presentation and ownership (slides 19–20)
