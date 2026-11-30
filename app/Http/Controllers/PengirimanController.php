@@ -8,6 +8,8 @@ use App\Models\Lokasi;
 use App\Services\ShipmentService;
 use App\Models\PerusahaanPengiriman;
 use Illuminate\Http\Request;
+use App\Models\ShipmentException;
+use App\Services\EtaService;
 
 class PengirimanController extends Controller
 {
@@ -42,6 +44,79 @@ class PengirimanController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        }
+        // Filter dari kartu statistik dashboard
+        $filter = $request->input('filter');
+
+        if ($filter === 'in_transit') {
+            $query->whereIn('status', [
+                'dalam_perjalanan', 'dikirim', 'in_transit', 'picked_up'
+            ]);
+        }
+
+        if ($filter === 'delivered') {
+            $query->whereIn('status', [
+                'selesai', 'terkirim', 'diterima', 'delivered'
+            ]);
+        }
+
+        if ($filter === 'pending') {
+            $query->whereIn('status', [
+                'menunggu', 'pending', 'booked', 'created'
+            ]);
+        }
+
+        if ($filter === 'delayed') {
+            $query->where(function ($delay) {
+                $delay->where(function ($eta) {
+                    $eta->whereNotNull('estimated_arrival')
+                        ->whereNotNull('perkiraan_tiba')
+                        ->whereColumn('estimated_arrival', '>', 'perkiraan_tiba');
+                })->orWhere(function ($overdue) {
+                    $overdue->whereNull('estimated_arrival')
+                        ->whereNotNull('perkiraan_tiba')
+                        ->where('perkiraan_tiba', '<', now());
+                });
+            })->whereNotIn('status', [
+                'delivered', 'terkirim', 'selesai', 'diterima',
+                'dibatalkan', 'cancelled'
+            ]);
+        }
+
+        if ($filter === 'on_time') {
+            $query->whereIn('status', [
+                'selesai', 'terkirim', 'diterima', 'delivered'
+            ])
+            ->whereNotNull('perkiraan_tiba')
+            ->whereNotNull('waktu_diterima')
+            ->whereColumn('waktu_diterima', '<=', 'perkiraan_tiba');
+        }
+
+        if ($filter === 'open_exceptions') {
+            if (\Illuminate\Support\Facades\Schema::hasTable('shipment_exceptions')) {
+                $query->whereIn('id', function ($subquery) {
+                    $subquery->select('shipment_id')
+                        ->from('shipment_exceptions')
+                        ->whereIn('status', [
+                            'OPEN', 'INVESTIGATING', 'open', 'investigating'
+                        ]);
+                });
+            } else {
+                $query->whereRaw('1 = 0');
+            }
+        }
+
+        if ($filter === 'threshold_exceeded') {
+            $etaService = app(EtaService::class);
+
+            $shipmentIds = Pengiriman::query()
+                ->get()
+                ->filter(function ($shipment) use ($etaService) {
+                    return $etaService->evaluate($shipment)['threshold_exceeded'];
+                })
+                ->pluck('id');
+
+            $query->whereIn('id', $shipmentIds);
         }
 
         if ($request->filled('carrier')) {
@@ -285,5 +360,17 @@ class PengirimanController extends Controller
             'pengiriman',
             'mapPoints'
         ));
+    }
+
+    // Menghapus pengiriman secara sementara (Soft Delete)
+    public function destroy(Pengiriman $pengiriman)
+    {
+        $nomorResi = $pengiriman->nomor_resi;
+
+        $pengiriman->delete();
+
+        return redirect()
+            ->route('pengiriman.index')
+            ->with('success', "Pengiriman {$nomorResi} berhasil dihapus.");
     }
 }

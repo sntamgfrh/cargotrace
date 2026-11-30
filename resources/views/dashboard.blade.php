@@ -585,60 +585,60 @@
         </div>
 
         <section class="stats">
-            <div class="stat-card">
+            <a href="{{ route('pengiriman.index') }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-blue">📦</div><span class="stat-tag">Total</span></div>
                 <div class="stat-label">Total Pengiriman</div>
                 <div class="stat-number">{{ number_format($totalPengiriman) }}</div>
                 <div class="stat-footer"><strong>●</strong> Seluruh pengiriman terdaftar</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'in_transit']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-blue">🚚</div><span class="stat-tag">Aktif</span></div>
                 <div class="stat-label">Dalam Perjalanan</div>
                 <div class="stat-number">{{ number_format($dalamPerjalanan) }}</div>
                 <div class="stat-footer"><strong>●</strong> Pengiriman sedang berlangsung</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'delivered']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-green">✓</div><span class="stat-tag">Selesai</span></div>
                 <div class="stat-label">Telah Diterima</div>
                 <div class="stat-number">{{ number_format($selesai) }}</div>
                 <div class="stat-footer"><strong>●</strong> Berhasil sampai tujuan</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'pending']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-orange">◷</div><span class="stat-tag">Menunggu</span></div>
                 <div class="stat-label">Pengiriman Tertunda</div>
                 <div class="stat-number">{{ number_format($menunggu) }}</div>
                 <div class="stat-footer"><strong>●</strong> Menunggu proses pengiriman</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'delayed']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-red">!</div><span class="stat-tag">Perhatian</span></div>
                 <div class="stat-label">Pengiriman Terlambat</div>
                 <div class="stat-number">{{ number_format($terlambat) }}</div>
                 <div class="stat-footer"><strong>●</strong> {{ number_format($delayRate, 1, ',', '.') }}% dari seluruh pengiriman</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('armada.index') }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-blue">🚛</div><span class="stat-tag">Terdaftar</span></div>
                 <div class="stat-label">Total Armada</div>
                 <div class="stat-number">{{ number_format($totalArmada) }}</div>
-                <div class="stat-footer"><strong>●</strong> Perusahaan pengiriman terdaftar</div>
-            </div>
-            <div class="stat-card">
+                <div class="stat-footer"><strong>●</strong> Armada terdaftar</div>
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'on_time']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-green">✓</div><span class="stat-tag">Performa</span></div>
                 <div class="stat-label">Tepat Waktu</div>
                 <div class="stat-number">{{ number_format($persentaseTepatWaktu, 1, ',', '.') }}%</div>
                 <div class="stat-footer"><strong>●</strong> {{ number_format($tepatWaktu) }} dari {{ number_format($totalSelesai) }} pengiriman selesai</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'open_exceptions']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-orange">⚑</div><span class="stat-tag">Kendala</span></div>
                 <div class="stat-label">Kendala Terbuka</div>
                 <div class="stat-number">{{ number_format($exceptionTerbuka) }}</div>
                 <div class="stat-footer"><strong>●</strong> {{ number_format($exceptionRate, 1, ',', '.') }}% tingkat exception · {{ number_format($totalException) }} tercatat</div>
-            </div>
-            <div class="stat-card">
+            </a>
+            <a href="{{ route('pengiriman.index', ['filter' => 'threshold_exceeded']) }}" class="stat-card" style="display:block;text-decoration:none;color:inherit;">
                 <div class="stat-head"><div class="stat-icon icon-red">!</div><span class="stat-tag">Threshold</span></div>
                 <div class="stat-label">Ambang Delay Terlampaui</div>
                 <div class="stat-number">{{ number_format($thresholdExceededCount) }}</div>
                 <div class="stat-footer"><strong>●</strong> Melewati konfigurasi threshold per shipment</div>
-            </div>
+            </a>
         </section>
 
         {{-- ANALYTICS --}}
@@ -931,7 +931,7 @@ const translations = {
         'Berhasil sampai tujuan':'Successfully delivered',
         'Menunggu proses pengiriman':'Waiting for shipment processing',
         'Melewati estimasi waktu tiba':'Past estimated arrival time',
-        'Perusahaan pengiriman terdaftar':'Registered shipping companies',
+        'Armada terdaftar':'Registered shipping companies',
         'Tepat Waktu':'On Time',
         'Kendala Terbuka':'Open Exceptions',
         'Analisis Pengiriman':'Shipment Analytics',

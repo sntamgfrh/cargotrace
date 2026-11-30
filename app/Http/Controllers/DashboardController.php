@@ -66,7 +66,7 @@ class DashboardController extends Controller
         )->count();
 
         // 4. Carrier/perusahaan pengiriman.
-        $totalArmada = PerusahaanPengiriman::count();
+        $totalArmada = \App\Models\Armada::count();
         $namaTabelCarrier = (new PerusahaanPengiriman())->getTable();
 
         $dataPerusahaan = DB::table($namaTabelCarrier)

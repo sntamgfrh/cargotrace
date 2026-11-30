@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -1029,6 +1029,40 @@
         padding: 17px 12px;
     }
 }
+
+
+        .btn-delete {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 7px 10px;
+            border-radius: 7px;
+            font-size: 9px;
+            font-weight: 700;
+            transition: .2s;
+        }
+
+        .btn-edit {
+            background: #1b2e48;
+            border: 1px solid #2a4262;
+            color: #8bb9ff;
+        }
+
+        .btn-edit:hover {
+            background: #25446b;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #3a202d;
+            border: 1px solid #633344;
+            color: #ff8994;
+        }
+
+        .btn-delete:hover {
+            background: #633344;
+            color: white;
+        }
 </style>
     @include('partials.sidebar-style')
 </head>
@@ -1119,10 +1153,10 @@
             <select id="shipmentCurrency">
                 <option value="IDR">IDR - Rupiah Indonesia (Rp)</option>
                 <option value="USD">USD - Dolar Amerika ($)</option>
-                <option value="CNY">CNY - Yuan Tiongkok (¥)</option>
-                <option value="JPY">JPY - Yen Jepang (¥)</option>
-                <option value="EUR">EUR - Euro (€)</option>
-                <option value="GBP">GBP - Pound Sterling (£)</option>
+                <option value="CNY">CNY - Yuan Tiongkok (Ã‚Â¥)</option>
+                <option value="JPY">JPY - Yen Jepang (Ã‚Â¥)</option>
+                <option value="EUR">EUR - Euro (Ã¢â€šÂ¬)</option>
+                <option value="GBP">GBP - Pound Sterling (Ã‚Â£)</option>
                 <option value="SGD">SGD - Dolar Singapura (S$)</option>
                 <option value="MYR">MYR - Ringgit Malaysia (RM)</option>
             </select>
@@ -1234,7 +1268,7 @@
                             <th>Rute</th>
                             <th>Tanggal Pesan</th>
                             <th>Status</th>
-                            <th>Detail</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1246,7 +1280,7 @@
                                 <td>{{ $item->nama_pengirim }}</td>
                                 <td>{{ $item->nama_penerima }}</td>
                                 <td>
-                                    {{ $item->kota_asal }} → {{ $item->kota_tujuan }}
+                                    {{ $item->kota_asal }} &rarr; {{ $item->kota_tujuan }}
                                 </td>
                                 <td>
                                     {{ $item->created_at?->format('d M Y') ?? '-' }}
@@ -1260,6 +1294,18 @@
                                     <a class="action-link" href="{{ route('pengiriman.show', $item) }}">
                                         Lihat Detail
                                     </a>
+
+                                    <form action="{{ route('pengiriman.destroy', $item) }}"
+                                          method="POST"
+                                          style="display:inline-block; margin-left:10px;"
+                                          onsubmit="return confirm('Apakah kamu yakin ingin menghapus pengiriman ini?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="btn-delete">
+                                            Hapus
+                                        </button>
+                                    </form>
                                 </td>
                             </tr>
                         @empty
@@ -1337,7 +1383,7 @@
                             <div>
                                 <h4>{{ $item->nomor_resi }}</h4>
                                 <p>
-                                    {{ $item->kota_asal }} → {{ $item->kota_tujuan }}
+                                    {{ $item->kota_asal }} &rarr; {{ $item->kota_tujuan }}
                                 </p>
                             </div>
 
@@ -1483,7 +1529,7 @@
                                 <p>Belum ada tahapan transportasi yang dicatat.</p>
                                 <p>
                                     Rute pengiriman:
-                                    {{ $item->kota_asal }} → {{ $item->kota_tujuan }}
+                                    {{ $item->kota_asal }} &rarr; {{ $item->kota_tujuan }}
                                 </p>
                             </article>
                         @endif
@@ -1535,7 +1581,7 @@
 
                         <p>
                             <strong>Rute:</strong>
-                            {{ $item->kota_asal }} → {{ $item->kota_tujuan }}
+                            {{ $item->kota_asal }} &rarr; {{ $item->kota_tujuan }}
                         </p>
 
                         <p>
@@ -1815,7 +1861,7 @@
                         escapeMapText(shipment.resi) +
                         '<br><br>' +
                         escapeMapText(originName) +
-                        ' → ' +
+                        ' \u2192 ' +
                         escapeMapText(destinationName)
                     );
 
@@ -1937,4 +1983,5 @@
 @include('partials.global-language')
 </body>
 </html>
+
 
