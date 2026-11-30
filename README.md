@@ -23,7 +23,7 @@ Built for the **Web Programming 2 — Final Project (UAS)**.
 13. [Project documentation](#project-documentation)
 14. [Attribution](#attribution)
 15. [Known limitations and future work](#known-limitations-and-future-work)
-16. 16. [Author](#author)
+16. [Author](#author)
 
 ## Live demo
 
