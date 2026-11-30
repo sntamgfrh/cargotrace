@@ -78,6 +78,8 @@
         .operation-form button{grid-column:1/-1}
         .exception-row{padding:13px 0;border-bottom:1px solid #24334b;font-size:11px;line-height:1.7}
         .success-alert{padding:12px 14px;margin-bottom:18px;border:1px solid #23634f;border-radius:8px;background:#123b32;color:#67e0b1;font-size:11px}
+        .error-alert{padding:12px 14px;margin-bottom:18px;border:1px solid #633344;border-radius:8px;background:#3a202d;color:#ff8994;font-size:11px;line-height:1.7}
+        .error-alert strong{display:block;margin-bottom:5px;color:#ff8994}
         @media(max-width:1100px){.sidebar{width:215px}.main{margin-left:215px;padding:22px}.grid{grid-template-columns:1fr}}
         @media(max-width:760px){.sidebar{width:68px;padding:20px 8px}.logo{justify-content:center;padding:0}.logo-text,.menu-title,.menu-text{display:none}.menu{justify-content:center;padding:13px 5px}.main{margin-left:68px;padding:18px 12px}.topbar{align-items:flex-start;flex-wrap:wrap}.status-banner{align-items:flex-start;flex-direction:column}.route{grid-template-columns:1fr 25px 1fr;gap:5px}}
         /* Tampilan cetak: hanya bagian faktur yang dicetak, bukan seluruh detail pengiriman. */
@@ -223,6 +225,22 @@
 
     @if(session('success'))
         <div class="success-alert">{{ session('success') }}</div>
+    @endif
+
+    @if(session('error'))
+        <div class="error-alert" role="alert">
+            <strong>Perubahan Status Ditolak</strong>
+            {{ session('error') }}
+        </div>
+    @endif
+
+    @if($errors->any())
+        <div class="error-alert" role="alert">
+            <strong>Perubahan Status Ditolak</strong>
+            @foreach($errors->all() as $error)
+                <div>{{ $error }}</div>
+            @endforeach
+        </div>
     @endif
 
     <section class="status-banner">
