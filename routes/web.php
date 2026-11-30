@@ -233,6 +233,11 @@ Route::middleware(['auth', 'role:administrator'])->group(function () {
 
     Route::get('/pengiriman/{pengiriman}', [PengirimanController::class, 'show'])
         ->name('pengiriman.show');
+
+    // Menghapus pengiriman - khusus administrator
+    Route::delete('/pengiriman/{pengiriman}', [PengirimanController::class, 'destroy'])
+        ->whereNumber('pengiriman')
+        ->name('pengiriman.destroy');
 });
 
 
